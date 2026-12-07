@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environment
+venv/
+.env
+
+# Flask
+instance/
+
+# SQLite
+*.db
+*.sqlite3
+
+# VS Code
+.vscode/
+
+# Uploads
+uploads/
+
+# Logs
+*.log
+
+# System
+.DS_Store
+Thumbs.db

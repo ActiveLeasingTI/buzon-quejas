@@ -5,6 +5,10 @@ class Reporte(db.Model):
 
     __tablename__ = "reportes"
 
+    # =====================================
+    # Datos principales
+    # =====================================
+
     id = db.Column(
         db.Integer,
         primary_key=True
@@ -15,6 +19,15 @@ class Reporte(db.Model):
         unique=True,
         nullable=False
     )
+
+    fecha_registro = db.Column(
+        db.DateTime,
+        server_default=db.func.now()
+    )
+
+    # =====================================
+    # Usuario
+    # =====================================
 
     nombre = db.Column(
         db.String(200)
@@ -29,30 +42,52 @@ class Reporte(db.Model):
         default=True
     )
 
-    # =========================
+    tratamiento = db.Column(
+        db.String(50)
+    )
+
+    # =====================================
     # Catálogos
-    # =========================
+    # =====================================
 
     tipo_id = db.Column(
         db.Integer,
-        db.ForeignKey("tipo_reporte.id"),
+        db.ForeignKey(
+            "tipo_reporte.id"
+        ),
         nullable=False
     )
 
     categoria_id = db.Column(
         db.Integer,
-        db.ForeignKey("categorias.id"),
+        db.ForeignKey(
+            "categorias.id"
+        ),
         nullable=False
     )
 
     departamento_id = db.Column(
         db.Integer,
-        db.ForeignKey("departamentos.id")
+        db.ForeignKey(
+            "departamentos.id"
+        )
     )
 
-    # =========================
+    # =====================================
+    # Campos personalizados
+    # =====================================
+
+    otro_tipo = db.Column(
+        db.String(255)
+    )
+
+    otra_categoria = db.Column(
+        db.String(255)
+    )
+
+    # =====================================
     # Información del reporte
-    # =========================
+    # =====================================
 
     descripcion = db.Column(
         db.Text,
@@ -64,19 +99,7 @@ class Reporte(db.Model):
     )
 
     frecuencia = db.Column(
-        db.String(50)
-    )
-
-    propuesta_solucion = db.Column(
-        db.Text
-    )
-
-    apoyo_rh = db.Column(
-        db.Text
-    )
-
-    ocurrio_antes = db.Column(
-        db.String(20)
+        db.String(100)
     )
 
     reportado_previamente = db.Column(
@@ -85,17 +108,16 @@ class Reporte(db.Model):
     )
 
     reportado_a = db.Column(
-        db.String(200)
+        db.String(250)
     )
 
-    autoriza_contacto = db.Column(
-        db.Boolean,
-        default=False
+    apoyo_rh = db.Column(
+        db.Text
     )
 
-    # =========================
+    # =====================================
     # Control RH
-    # =========================
+    # =====================================
 
     estatus = db.Column(
         db.String(50),
@@ -115,14 +137,9 @@ class Reporte(db.Model):
         db.DateTime
     )
 
-    fecha_registro = db.Column(
-        db.DateTime,
-        server_default=db.func.now()
-    )
-
-    # =========================
+    # =====================================
     # Relaciones Catálogos
-    # =========================
+    # =====================================
 
     tipo = db.relationship(
         "TipoReporte",
@@ -139,9 +156,9 @@ class Reporte(db.Model):
         backref="reportes"
     )
 
-    # =========================
+    # =====================================
     # Relaciones Operativas
-    # =========================
+    # =====================================
 
     evidencias = db.relationship(
         "Evidencia",
@@ -158,6 +175,7 @@ class Reporte(db.Model):
     )
 
     def __repr__(self):
+
         return (
             f"<Reporte {self.folio}>"
         )

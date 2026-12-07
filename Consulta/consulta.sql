@@ -1,4 +1,4 @@
-INSERT INTO tipo_reporte (nombre, activo) VALUES ('Queja', 1), ('Sugerencia', 1), ('Reconocimiento', 1), ('Conducta indebida', 1);
+INSERT INTO tipo_reporte (nombre, activo) VALUES ('Queja', 1), ('Sugerencia', 1), ('Reconocimiento', 1), ('Conducta indebida', 1), ('Otro', 1);
 
 INSERT INTO categorias
 (nombre, activo)
@@ -17,13 +17,17 @@ VALUES
 INSERT INTO departamentos
 (nombre, activo)
 VALUES
-('Dirección General', 1),
-('Talento Humano', 1),
-('Operaciones', 1),
-('Finanzas', 1),
-('Tecnologías de la Información', 1),
+('Prefieron no indicar', 1),
 ('Administración', 1),
-('Compras', 1),
-('Jurídico', 1),
-('Ventas', 1),
-('Atención a Clientes', 1);
+('Comercial', 1),
+('Direccion', 1),
+('Diseño e Innovación', 1),
+('Enlace Comercial', 1),
+('Factoraje', 1),
+('Finanzas', 1),
+('Legal', 1),
+('Operaciones', 1),
+('Riesgos', 1),
+('Talento Humano', 1),
+('Tecnologías de la Información', 1);
+

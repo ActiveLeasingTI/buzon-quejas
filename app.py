@@ -4,7 +4,7 @@ import os
 from config import Config
 from models import db
 
-from datetime import datetime
+from datetime import datetime, date
 from werkzeug.utils import secure_filename
 
 from models.reporte import Reporte
@@ -42,7 +42,14 @@ def generar_folio():
     if ultimo:
         consecutivo = ultimo.id + 1
         fecha = datetime.now().strftime("%Y%m%d")
-        return f"BQ-{fecha}-{consecutivo:04d}"
+        return f"AL-{fecha}-{consecutivo:04d}"
+
+
+@app.route("/fecha-hoy")
+def fecha_hoy():
+    tipos = TipoReporte.query.filter_by(activo=True).all()
+    categorias = Categoria.query.filter_by(activo=True).all()
+    return render_template("nuevo_reporte.html", tipos=tipos, categorias=categorias, fecha_hoy=datetime.now().strftime("%Y-%m-%d"))
 
 
 # ==========================================================================
@@ -89,7 +96,7 @@ def guardar_reporte():
         if ultimo:
             consecutivo = ultimo.id + 1
         fecha_actual = datetime.now().strftime("%Y%m%d")
-        folio = (f"BQ-{fecha_actual}-{consecutivo:04d}")
+        folio = (f"AL-{fecha_actual}-{consecutivo:04d}")
         # =====================================
         # FECHA DE OCURRENCIA
         # =====================================
@@ -104,46 +111,60 @@ def guardar_reporte():
         reporte = Reporte(
             folio=folio,
             anonimo=es_anonimo,
-            nombre=(
-                None
+            tratamiento=request.form.get("confidencialidad"),
+            nombre=(None
                 if es_anonimo
                 else request.form.get("nombre")),
-            correo=(
-                None
+            correo=(None
                 if es_anonimo
                 else request.form.get("correo")),
-            tipo_id=request.form.get("tipo_id"),
-            categoria_id=request.form.get("categoria_id"),
             departamento_id=request.form.get("departamento_id"),
-            descripcion=request.form.get("descripcion"),
-            frecuencia=request.form.get("frecuencia"),
+            tipo_id=request.form.get("tipo_id"),
+            otro_tipo=request.form.get("otro_tipo"),
+            categoria_id=request.form.get("categoria_id"),
+            otra_categoria=request.form.get("otra_categoria"),
             fecha_ocurrencia=fecha_ocurrencia,
+            frecuencia=request.form.get("frecuencia"),
+            reportado_previamente=(request.form.get("reportado_previamente") == "SI"),
+            reportado_a=request.form.get("reportado_a"),
+            descripcion=request.form.get("descripcion"),
+            apoyo_rh=request.form.get("apoyo_rh"),
             estatus="RECIBIDO",
-            prioridad="MEDIA"
-        )
+            prioridad="MEDIA")
         db.session.add(reporte)
         db.session.commit()
         # =====================================
         # GUARDAR EVIDENCIAS
         # =====================================
-        carpeta_folio = os.path.join("uploads", folio)
-        os.makedirs(carpeta_folio, exist_ok=True)
         archivos = request.files.getlist("evidencias")
-        for archivo in archivos:
-            if archivo.filename:
+        archivos_validos = [
+            archivo
+            for archivo in archivos
+            if archivo.filename
+        ]
+        if archivos_validos:
+            carpeta_folio = os.path.join(app.static_folder, "uploads", folio)
+            os.makedirs(carpeta_folio, exist_ok=True)
+            for archivo in archivos_validos:
                 nombre_archivo = secure_filename(archivo.filename)
                 ruta_archivo = os.path.join(carpeta_folio, nombre_archivo)
                 archivo.save(ruta_archivo)
                 evidencia = Evidencia(reporte_id=reporte.id, archivo=ruta_archivo)
                 db.session.add(evidencia)
         db.session.commit()
-        return render_template("reporte_exitoso.html", folio=folio)
+        return redirect(url_for("reporte_exitoso", folio=folio, anonimo=es_anonimo))
     except Exception as e:
         db.session.rollback()
         return f"""
         <h3>Error al guardar reporte</h3>
-        <p>{str(e)}</p>
-        """
+        <p>{str(e)}</p>"""
+
+
+@app.route("/reporte-exitoso")
+def reporte_exitoso():
+    folio = request.args.get("folio")
+    anonimo = request.args.get("anonimo") == "True"
+    return render_template("reporte_exitoso.html", folio=folio, anonimo=anonimo)
 
 # ==========================================================================
 # Logout
@@ -169,7 +190,7 @@ with app.app_context():
 
 @app.route("/")
 def inicio():
-    return "Sistema de Buzón funcionando"
+    return redirect(url_for("nuevo_reporte"))
 
 # ==========================================================================
 # Usuario Temporal
@@ -192,4 +213,4 @@ def crear_admin():
     return "Administrador creado"
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)

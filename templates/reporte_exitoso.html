@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="report-container">
+    <div class="step-card">
+        <h2>✅ Solicitud enviada correctamente</h2>
+        <div class="privacy-notice">
+            <p>Gracias por utilizar el Buzón de Quejas, Sugerencias y Reconocimientos.</p>
+            <p>La solicitud fue registrada correctamente y será revisada conforme a los procedimientos internos.</p>
+        </div>
+        {% if not anonimo %}
+        <div class="form-group">
+            <label>Folio asignado</label>
+            <div class="folio-box">{{ folio }}</div>
+        </div>
+        <div class="privacy-notice">
+            <p>Guarda este folio para consultar el estado de tu solicitud.</p>
+        </div>
+        {% endif %}
+        {% if anonimo %}
+        <div class="privacy-notice">
+            <p>No se requiere ninguna acción adicional de tu parte.</p>
+            <p>La información será canalizada a la instancia correspondiente.</p>
+        </div>
+        {% endif %}
+        <div class="step-navigation">
+            <a href="{{ url_for('nuevo_reporte') }}" class="btn-primary">Generar nuevo reporte</a>
+            {% if not anonimo %}
+                <a href="" class="btn-primary">Consultar estado</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

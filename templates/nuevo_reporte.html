@@ -1,25 +1,24 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="report-container">
-    <form
-        id="formReporte" method="POST" action="{{ url_for('guardar_reporte') }}">
+<div class="report-container parrafo">
+    <form id="formReporte" method="POST" action="{{ url_for('guardar_reporte') }}" enctype="multipart/form-data">
         <!-- Barra progreso -->
         <div class="progress-bar">
-            <div
-                class="progress-fill"
-                id="progressFill">
-            </div>
+            <div class="progress-fill" id="progressFill"></div>
         </div>
         <!-- PASO 1 -->
-        <div class="step active" id="step1">
-            <div class="step-card">
-                <h1>Buzón de Quejas, Sugerencias y Reconocimientos</h1>
-                <h3>Talento Humano</h3>
-                <p>En Active Leasing queremos escuchar tu opinión.</p>
+        <div class="step brand-inicio active" id="step1">
+            <div class="step-card wizard-height">
+                <h2>Buzón de Quejas, Sugerencias y Reconocimientos</h2>
+                <div class="privacy-notice">
+                <h3>Talento Humano</h3><br>
+                
+                <p class="parrafo">En Active Leasing queremos escuchar tu opinión.</p>
                 <p>Este espacio está diseñado para recibir comentarios, inquietudes y propuestas de mejora, 
                     contribuyendo a un ambiente laboral respetuoso y positivo.</p>
                 <p>La información será tratada con confidencialidad y canalizada al área correspondiente.</p>
-                <label>Consulta nuestro <a href="https://activeleasing.mx/aviso-privacidad">Aviso de Privacidad</a></label>
+                <label><span>Recuerda consultar nuestro <a href="https://activeleasing.mx/aviso-privacidad" target="_blank" rel="noopener noreferrer">
+                    Aviso de Privacidad</a></span></label></div>
                 <div class="step-navigation">
                     <div></div>
                     <button type="button" class="btn-primary" onclick="nextStep()">Comenzar</button>
@@ -29,34 +28,53 @@
         <!-- PASO 2 -->
         <div class="step" id="step2">
             <div class="step-card">
-                <h2>Clasificación</h2>
+                <h2>Clasificación de la Solicitud</h2>
+                <div class="required-note"><span>*</span> Campos obligatorios</div>
                 <p>Selecciona una categoría para cada uno</p>
-                <div class="row-form">
+                <div class="row-doble">
                     <div class="form-group">
-                        <label>Tipo de Comunicación</label>
+                        <label><span class="required">*</span>Departamento</label>
+                        <select id="departamento_id" name="departamento_id" class="form-control">
+                            <option value="">Seleccione...</option>
+                            {% for departamento in departamentos %}
+                                <option value="{{ departamento.id }}">{{ departamento.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                        <div id="error-departamento_id" class="error-message">Debe seleccionar un departamento.</div>
+                    </div>
+                </div>
+                <div class="row-doble">
+                    <div class="form-group">
+                        <label><span class="required">*</span>Tipo de Comunicación</label>
                         <select id="tipo_id" name="tipo_id" class="form-control" required>
                             <option value="">Seleccione...</option>
                             {% for tipo in tipos %}
                                 <option value="{{ tipo.id }}">{{ tipo.nombre }}</option>
                             {% endfor %}
                         </select>
+                        <div id="error-tipo_id" class="error-message">Debe seleccionar un tipo de comunicación.</div>
                     </div>
+                    <div id="otro-tipo" class="otro-campo form-group">
+                        <label><span class="required">*</span>Especifique el tipo</label>
+                        <input type="text" id="otro_tipo" name="otro_tipo" class="form-control">
+                        <div id="error-otro_tipo" class="error-message">Debe especificar el tipo.</div>
+                    </div>
+                </div>
+                <div class="row-doble">
                     <div class="form-group">
-                        <label>Categoría</label>
+                        <label><span class="required">*</span>Categoría</label>
                         <select id="categoria_id" name="categoria_id" class="form-control"required>
                             <option value="">Seleccione...</option>
                             {% for categoria in categorias %}
                                 <option value="{{ categoria.id }}">{{ categoria.nombre }}</option>
                             {% endfor %}
                         </select>
+                        <div id="error-categoria_id" class="error-message">Debe seleccionar una categoría.</div>
                     </div>
-                    <div class="form-group"><label>Departamento</label>
-                        <select name="departamento_id" class="form-control">
-                            <option value="">Seleccione...</option>
-                            {% for departamento in departamentos %}
-                                <option value="{{ departamento.id }}">{{ departamento.nombre }}</option>
-                            {% endfor %}
-                        </select>
+                    <div id="otra-categoria" class="otro-campo form-group">
+                        <label><span class="required">*</span>Especifique la categoría</label>
+                        <input type="text" id="otra_categoria" name="otra_categoria" class="form-control">
+                        <div id="error-otra_categoria" class="error-message">Debe especificar la categoría.</div>
                     </div>
                 </div>
                 <div class="step-navigation">
@@ -68,23 +86,49 @@
         <!-- PASO 3 -->
         <div class="step" id="step3">
             <div class="step-card">
-                <h2>Descripción del Reporte</h2>
-                <div class="form-group">
-                    <label>Fecha de ocurrencia</label>
-                    <input type="date" name="fecha_ocurrencia" class="form-control">
+                <h2>Descripción de la Solicitud</h2>
+                <div class="required-note"><span>*</span> Campos obligatorios</div>
+                <div id="campos-incidencia">
+                    <div class="form-group">
+                        <label><span class="required">*</span>Fecha de ocurrencia</label>
+                        <input id="fecha_ocurrencia" type="date" name="fecha_ocurrencia" class="form-control" max="{{ fecha_hoy }}">
+                        <div id="error-fecha_ocurrencia" class="error-message">Debe seleccionar una fecha.</div>
+                    </div>
+                    <div class="form-group">
+                        <label><span class="required">*</span>Frecuencia</label>
+                        <select id="frecuencia" name="frecuencia" class="form-control">
+                            <option value="">Seleccione...</option>
+                            <option>Ocurrió una sola vez</option>
+                            <option>Varias veces al mes</option>
+                            <option>Problema constante</option>
+                        </select>
+                        <div id="error-frecuencia" class="error-message">Debe seleccionar una frecuencia.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>¿Se ha reportado antes esta situación?</label>
+                        <div class="radio-group">
+                            <label>
+                                <input type="radio" name="reportado_previamente" value="SI"> Sí
+                            </label>
+                            <label>
+                                <input type="radio" name="reportado_previamente" value="NO" checked> No
+                            </label>
+                        </div>
+                    </div>
+                    <div id="reportadoAContainer" class="form-group">
+                        <label><span class="required">*</span>¿A quien se ha reportado?</label>
+                        <input id="reportado_a" type="text" name="reportado_a" class="form-control">
+                        <div id="error-reportado_a" class="error-message">Debe ingresar el nombre de la persona a quien se ha reportado.</div>
+                    </div>
                 </div>
                 <div class="form-group">
-                    <label>Frecuencia</label>
-                    <select name="frecuencia" class="form-control">
-                        <option value="">Seleccione...</option>
-                        <option>Ocurrió una sola vez</option>
-                        <option>Varias veces al mes</option>
-                        <option>Problema constante</option>
-                    </select>
+                    <label><span class="required">*</span>Describe la situación</label>
+                    <textarea id="descripcion" name="descripcion" class="textarea-control" required></textarea>
+                    <div id="error-descripcion" class="error-message">Debe ingresar una descripción de la situación.</div>
                 </div>
                 <div class="form-group">
-                    <label>Describe la situación</label>
-                    <textarea name="descripcion" class="textarea-control" required></textarea>
+                    <label>¿Qué solución o apoyo esperas de Talento Humano?</label>
+                    <textarea name="apoyo_rh" class="textarea-control" placeholder="Describe el apoyo, seguimiento o solución que consideras adecuada.""></textarea>
                 </div>
                 <div class="step-navigation">
                     <button type="button" class="btn-secondary" onclick="prevStep()">Anterior</button>
@@ -96,18 +140,27 @@
         <div class="step" id="step4">
             <div class="step-card">
                 <h2>Evidencias</h2>
-                <p>Adjunta documentos, imágenes o capturas de pantalla que ayuden a comprender la situación. (opcional)</p>
-                <input type="file" name="evidencias" multiple class="form-control">
+                <p>Adjunta documentos, imágenes o capturas de pantalla que ayuden a comprender la situación. <span></span>(opcional)</p>
+                <div class="evidencias-container">
+                    <input type="file" id="evidencias" name="evidencias" multiple hidden>
+                    <div class="evidencias-botones">
+                        <button type="button" class="btn-primary" onclick="document.getElementById('evidencias').click();">Seleccionar archivos</button>
+                        <button type="button" class="btn-secondary" onclick="document.getElementById('evidencias').click();">+ Agregar más</button>
+                        <button type="button" class="btn-danger" onclick="limpiarArchivos();">Limpiar selección</button>
+                    </div>
+                    <div id="lista-evidencias"></div>
+                </div>
                 <div class="step-navigation">
-                    <button type="button" class="btn-secondary" onclick="prevStep()"> Anterior </button>
-                    <button type="button" class="btn-primary" onclick="nextStep()"> Siguiente</button>
+                    <button type="button" class="btn-secondary" onclick="prevStep()">Anterior</button>
+                    <button type="button" class="btn-primary" onclick="nextStep()">Siguiente</button>
                 </div>
             </div>
         </div>
         <!-- PASO 5 -->
         <div class="step" id="step5">
             <div class="step-card">
-                <h2>Confidencialidad</h2>
+                <h2>Tratamiento de la Solicitud</h2>
+                <div class="required-note"><span>*</span> Campos obligatorios</div>
                 <div class="radio-group">
                     <label>
                         <input type="radio" name="confidencialidad" value="anonimo" checked> Deseo permanecer anónimo
@@ -116,151 +169,467 @@
                         <input type="radio" name="confidencialidad" value="seguimiento">Autorizo seguimiento por Talento Humano
                     </label>
                     <label>
-                        <p>El tratamiento de la información está apegado con base en el aviso de privacidad y al protocolo interno de la empresa.</p>
-                    </label>
-                    <label>
-                        <p>No habrá represalias contra quien presente una queja</p>
+                        <input type="radio" name="confidencialidad" value="alternativo">Solicito que este reporte <span>no sea atendido inicialmente por Talento Humano.</span>
                     </label>
                 </div>
                 <div id="datos-contacto" class="contact-data">
                     <div class="form-group">
-                        <label>Nombre</label>
+                        <label><span class="required">*</span>Nombre</label>
                         <input type="text" id="nombre" name="nombre" class="form-control">
+                        <div id="error-nombre" class="error-message">Debe ingresar su nombre.</div>
                     </div>
                     <div class="form-group">
-                        <label>Correo Electrónico</label>
-                        <input type="email" id="correo" name="correo" class="form-control">
+                        <label><span class="required">*</span>Correo Electrónico</label>
+                        <input type="email" id="correo" name="correo" class="form-control" pattern=".+@activeleasing\.com\.mx$">
+                        <div id="error-correo" class="error-message">Debe ingresar un correo electrónico válido.</div>
                     </div>
-                    
                 </div>
                 <div class="step-navigation">
-                    <button type="button" class="btn-secondary" onclick="prevStep()">Anterior</button>
-                    <button type="submit" class="btn-primary">Enviar Reporte</button>
+                    <button type="button" class="btn-secondary" onclick="prevStep()"> Anterior </button>
+                    <button type="button" class="btn-primary" onclick="nextStep()"> Siguiente</button>
                 </div>
             </div>
         </div>
+        <!-- PASO 6 -->
+         <div class="step" id="step6">
+            <div class="step-card">
+                <h2>Información importante</h2>
+                <div class="privacy-notice">
+                    <p>El tratamiento de la información está apegado con base en el Aviso de Privacidad 
+                    y al protocolo interno de atencion a quejas de la empresa, el cual podras consultar a continuación.</p>
+                    <div id="sin-represalias" class="sin-represalias">
+                        🛡️<strong>Importante: </strong>En Active Leasing no habrá represalias contra quien presente una queja o 
+                        reporte de conducta indebida.
+                    </div>
+                </div>
+                <div class="privacy-scroll">
+                    <h3>Resumen del Aviso de Privacidad</h3>
+                    <p>Active Leasing, S.A. de C.V. es responsable del tratamiento de los datos personales proporcionados 
+                        a través de este sistema.</p>
+                    <ul>
+                        <li>
+                            Los datos recabados serán utilizados exclusivamente para
+                            recibir, analizar, dar seguimiento y resolver las quejas,
+                            sugerencias, reconocimientos o reportes presentados.
+                        </li>
+                        <li>
+                            La información proporcionada será tratada de forma
+                            confidencial y únicamente podrá ser consultada por personal
+                            autorizado para la atención de la solicitud.
+                        </li>
+                        <li>
+                            En caso de que el usuario proporcione datos de contacto,
+                            éstos serán utilizados únicamente para fines de seguimiento
+                            relacionados con el reporte presentado.
+                        </li>
+                        <li>
+                            Los titulares de los datos personales podrán ejercer sus
+                            derechos de Acceso, Rectificación, Cancelación u Oposición
+                            (Derechos ARCO) conforme a la legislación vigente.
+                        </li>
+                        <li>
+                            Active Leasing implementa medidas administrativas,
+                            técnicas y físicas para proteger la información contra
+                            daño, pérdida, alteración o acceso no autorizado.
+                        </li>
+                    </ul>
+
+                    <p>Para consultar el Aviso de Privacidad completo visite: <a href="https://activeleasing.mx/aviso-privacidad" target="_blank" 
+                        rel="noopener noreferrer">Ver Aviso de Privacidad Completo ↗</a>
+                    </p>
+                </div>
+                <div class="consentimiento-box">
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="acepta_privacidad">
+                        He leído y comprendido el resumen del Aviso de Privacidad y
+                        autorizo el tratamiento de la información proporcionada para
+                        la gestión y seguimiento de mi solicitud.
+                    </label>
+                    <div id="error-acepta_privacidad" class="error-message">
+                        Debe aceptar el Aviso de Privacidad para continuar.
+                    </div>
+                </div>
+                <div class="step-navigation">
+                    <button type="button" class="btn-secondary" onclick="prevStep()">Anterior</button>
+                    <button id="btnEnviar" type="submit" class="btn-primary" disabled>Enviar Solicitud</button>
+                </div>
+            </div>
+         </div>
     </form>
 </div>
 
 <script>
 
+const chkPrivacidad = document.getElementById("acepta_privacidad");
+const btnEnviar = document.getElementById("btnEnviar");
+
+chkPrivacidad.addEventListener("change",
+    function(){
+        btnEnviar.disabled = !this.checked;
+    }
+);
+
+document.getElementById("formReporte")
+.addEventListener(
+    "submit",
+    function(){
+        const boton = document.getElementById("btnEnviar");
+        boton.disabled = true;
+        boton.innerText = "Enviando...";
+    }
+);
+
+function mostrarError(campoId, errorId){
+    const campo = document.getElementById(campoId);
+    const error = document.getElementById(errorId);
+    campo.classList.add("error");
+    error.style.display = "block";
+}
+
+function limpiarError(campoId, errorId){
+    document.getElementById(campoId).classList.remove("error");
+    document.getElementById(errorId).style.display = "none";
+}
+
 let currentStep = 1;
-
 showStep(1);
-
 function showStep(step){
-
-    document
-        .querySelectorAll(".step")
-        .forEach(
-            s => s.classList.remove("active")
-        );
-
-    document
-        .getElementById(
-            "step" + step
-        )
-        .classList.add("active");
-
-    document
-        .getElementById(
-            "progressFill"
-        )
-        .style.width =
-        ((step / 5) * 100) + "%";
+    document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+    document.getElementById("step" + step).classList.add("active");
+    document.getElementById("progressFill").style.width = ((step / 6) * 100) + "%";
 }
 
 function nextStep(){
-
-    if(currentStep < 5){
-
-        currentStep++;
-
-        showStep(currentStep);
-
+    const validaciones = {
+        1: () => true,
+        2: validarPaso2,
+        3: validarPaso3,
+        4: () => true,
+        5: validarPaso5,
+        6: () => true
+    };
+    const valido = validaciones[currentStep]();
+    if(!valido){
+        return;
     }
+    currentStep++;
+    showStep(currentStep);
 }
 
 function prevStep(){
-
     if(currentStep > 1){
-
         currentStep--;
-
         showStep(currentStep);
-
     }
 }
 
-document
-.addEventListener(
-"DOMContentLoaded",
+document.addEventListener("DOMContentLoaded",
 function(){
-
-    const radios =
-        document.querySelectorAll(
-            'input[name="confidencialidad"]'
-        );
-
-    const datos =
-        document.getElementById(
-            "datos-contacto"
-        );
-
-    const nombre =
-        document.getElementById(
-            "nombre"
-        );
-
-    const correo =
-        document.getElementById(
-            "correo"
-        );
-
+    const radios = document.querySelectorAll('input[name="confidencialidad"]');
+    const datos = document.getElementById("datos-contacto");
+    const nombre = document.getElementById("nombre");
+    const correo = document.getElementById("correo");
     radios.forEach(
         radio => {
-
             radio.addEventListener(
                 "change",
                 function(){
-
                     if(
-                        this.value ===
-                        "seguimiento"
+                        this.value === "seguimiento" || this.value === "alternativo"
                     ){
-
-                        datos.style.display =
-                            "block";
-
-                        nombre.required =
-                            true;
-
-                        correo.required =
-                            true;
-
+                        datos.style.display = "block";
+                        nombre.required = true;
+                        correo.required = true;
                     }else{
-
-                        datos.style.display =
-                            "none";
-
-                        nombre.required =
-                            false;
-
-                        correo.required =
-                            false;
-
+                        datos.style.display = "none";
+                        nombre.required = false;
+                        correo.required = false;
                         nombre.value = "";
                         correo.value = "";
-
                     }
-
                 }
             );
-
         }
     );
-
 });
+
+function mostrarCampoOtro(selectId, contenedorId){
+    const select = document.getElementById(selectId);
+    const contenedor = document.getElementById(contenedorId);
+    select.addEventListener(
+        "change",
+        function(){
+            const texto = this.options[this.selectedIndex].text.trim().toLowerCase();
+            contenedor.style.visibility =
+                texto === "otro" ?
+                "visible" :
+                "hidden";
+        }
+    );
+}
+
+mostrarCampoOtro("tipo_id", "otro-tipo");
+mostrarCampoOtro("categoria_id", "otra-categoria");
+
+const tipoSelect = document.getElementById("tipo_id");
+const incidencia = document.getElementById("campos-incidencia");
+const descripcion = document.getElementById("lblDescripcion");
+
+tipoSelect.addEventListener("change",
+    function(){
+        const texto = this.options[this.selectedIndex].text.trim().toLowerCase();
+        if(texto === "queja" || texto === "conducta indebida"){
+            incidencia.style.display = "block";
+            descripcion.innerText = "Describe la situación";
+        }
+        else{
+            incidencia.style.display = "none";
+            descripcion.innerText = "Describe tu comentario";
+        }
+    }
+);
+
+document.querySelectorAll('input[name="reportado_previamente"]')
+.forEach(
+    radio => {
+        radio.addEventListener("change",
+            function(){
+                const bloque = document.getElementById("reportadoAContainer");
+                bloque.style.display =
+                    this.value === "SI"
+                    ? "block"
+                    : "none";
+            }
+        );
+    }
+);
+
+function irAlPrimerError(){
+    const primerError = document.querySelector(".error");
+    if(primerError){
+        const posicion = primerError.getBoundingClientRect().top + window.pageYOffset - 120;
+        window.scrollTo({top: posicion, behavior: "smooth"});
+        primerError.focus();
+    }
+}
+
+function validarPaso2(){
+    let valido = true;
+    limpiarError("departamento_id", "error-departamento_id");
+    limpiarError("tipo_id", "error-tipo_id");
+    limpiarError("categoria_id", "error-categoria_id");
+    const tipo = document.getElementById("tipo_id");
+    const categoria = document.getElementById("categoria_id");
+    const departamento = document.getElementById("departamento_id");
+    if(departamento.value === ""){
+        mostrarError("departamento_id", "error-departamento_id");
+        valido = false;
+    }
+    if(tipo.value === ""){
+        mostrarError("tipo_id", "error-tipo_id");
+        valido = false;
+    }
+    if(categoria.value === ""){
+        mostrarError("categoria_id", "error-categoria_id");
+        valido = false;
+    }
+    const textoTipo = tipo.options[tipo.selectedIndex].text.trim().toLowerCase();
+    if(textoTipo === "otro"){
+        const otro = document.getElementById("otro_tipo");
+        if(
+            otro.value.trim() === ""
+        ){
+            mostrarError("otro_tipo", "error-otro_tipo");
+            valido = false;
+        }
+    }
+    const textoCategoria = categoria.options[categoria.selectedIndex].text.trim().toLowerCase();
+    if(
+        textoCategoria === "otro"
+    ){
+        const otra = document.getElementById("otra_categoria");
+        if(
+            otra.value.trim() === ""
+        ){
+            mostrarError("otra_categoria", "error-otra_categoria");
+            valido = false;
+        }
+    }
+    if(!valido){
+        irAlPrimerError();
+    }
+    return valido;
+}
+
+function validarPaso3(){
+    let valido = true;
+    const tipo = document.getElementById("tipo_id");
+    const textoTipo = tipo.options[tipo.selectedIndex].text.trim().toLowerCase();
+    const requiereIncidencia = textoTipo === "queja" || textoTipo === "conducta indebida";
+    // Limpiar errores
+    limpiarError("fecha_ocurrencia", "error-fecha_ocurrencia");
+    limpiarError("frecuencia", "error-frecuencia");
+    limpiarError("reportado_a", "error-reportado_a");
+    limpiarError("descripcion", "error-descripcion");
+    // Descripción siempre obligatoria
+    const descripcion = document.getElementById("descripcion");
+    if(descripcion.value.trim() === ""){
+        mostrarError("descripcion", "error-descripcion");
+        valido = false;
+    }
+    // Sólo para Queja y Conducta indebida
+    if(requiereIncidencia){
+        const fecha = document.getElementById("fecha_ocurrencia");
+        const frecuencia = document.getElementById("frecuencia");
+        // Fecha obligatoria
+        if(fecha.value === ""){
+            document.getElementById("error-fecha_ocurrencia").innerText = "Debe seleccionar una fecha.";
+            mostrarError("fecha_ocurrencia", "error-fecha_ocurrencia");
+            valido = false;
+        }
+        else{
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+            const fechaSeleccionada = new Date(fecha.value);
+            if(fechaSeleccionada > hoy){
+                document.getElementById("error-fecha_ocurrencia").innerText = "La fecha de ocurrencia no puede ser posterior al día de hoy.";
+                mostrarError("fecha_ocurrencia", "error-fecha_ocurrencia");
+                valido = false;
+            }
+        }
+        // Frecuencia obligatoria
+        if(frecuencia.value === ""){
+            mostrarError("frecuencia", "error-frecuencia");
+            valido = false;
+        }
+        // Si respondió SI
+        const reportado = document.querySelector('input[name="reportado_previamente"]:checked');
+        if(reportado && reportado.value === "SI"){
+            const reportadoA = document.getElementById("reportado_a");
+            if(reportadoA.value.trim() === ""){
+                mostrarError("reportado_a", "error-reportado_a");
+                valido = false;
+            }
+        }
+    }
+    if(!valido){
+        irAlPrimerError();
+    }
+    return valido;
+}
+
+function validarPaso5(){
+    const opcion = document.querySelector('input[name="confidencialidad"]:checked');
+    if(!opcion){
+        return false;
+    }
+    if(
+        opcion.value === "anonimo"
+    ){
+        return true;
+    }
+    let valido = true;
+    limpiarError("nombre", "error-nombre");
+    limpiarError("correo", "error-correo");
+    const nombre = document.getElementById("nombre");
+    const correo = document.getElementById("correo");
+    const correoTexto = correo.value.trim().toLowerCase();
+    // Nombre
+    if(
+        nombre.value.trim() === ""
+    ){
+        mostrarError("nombre", "error-nombre");
+        valido = false;
+    }
+    // Correo
+    if(
+        correoTexto === ""
+    ){
+        document.getElementById("error-correo").innerText = "Debe ingresar un correo electrónico.";
+        mostrarError("correo", "error-correo");
+        valido = false;
+    }
+    else if(
+        !/^[a-zA-Z0-9._%+-]+@activeleasing\.com\.mx$/i.test(correoTexto)
+    ){
+        document.getElementById("error-correo").innerText = "El correo debe pertenecer al dominio @activeleasing.com.mx";
+        mostrarError("correo", "error-correo");
+        valido = false;
+    }
+    if(!valido){
+        irAlPrimerError();
+    }
+    return valido;
+}
+
+let archivosSeleccionados = [];
+const inputArchivos = document.getElementById("evidencias");
+const listaEvidencias = document.getElementById("lista-evidencias");
+
+inputArchivos.addEventListener("change",
+    function(){
+        const nuevosArchivos = Array.from(this.files);
+        archivosSeleccionados.push(
+            ...nuevosArchivos
+        );
+        actualizarInput();
+        renderArchivos();
+    }
+);
+
+function actualizarInput(){
+    const dataTransfer = new DataTransfer();
+    archivosSeleccionados.forEach(
+        archivo => {
+            dataTransfer.items.add(archivo);
+        }
+    );
+    inputArchivos.files = dataTransfer.files;
+}
+
+function renderArchivos(){
+    listaEvidencias.innerHTML = "";
+    archivosSeleccionados.forEach(
+        (
+            archivo,
+            index
+        ) => {
+            listaEvidencias.innerHTML += `
+            <div class="archivo-item">
+                <span>📎 ${archivo.name}</span>
+                <button type="button" class="btn-eliminar-archivo" onclick="eliminarArchivo(${index})">Eliminar</button>
+            </div>
+            `;
+        }
+    );
+}
+
+function eliminarArchivo(index){
+    archivosSeleccionados.splice(index, 1);
+    actualizarInput();
+    renderArchivos();
+}
+
+function limpiarArchivos(){
+    archivosSeleccionados = [];
+    inputArchivos.value = "";
+    listaEvidencias.innerHTML = "";
+}
+
+
+tipoSelect.addEventListener("change",
+    function(){
+        const texto = this.options[this.selectedIndex].text.trim().toLowerCase();
+        const aviso = document.getElementById("sin-represalias");
+        if(
+            texto === "queja" || texto === "conducta indebida"
+        ){
+            aviso.style.display = "block";
+        }else{
+            aviso.style.display = "none";
+        }
+    }
+);
 
 </script>
 
