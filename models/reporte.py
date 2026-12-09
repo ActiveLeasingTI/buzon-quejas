@@ -137,6 +137,12 @@ class Reporte(db.Model):
         db.DateTime
     )
 
+    canal = db.Column(
+        db.String(20),
+        nullable=False,
+        default="TH"
+    )
+
     # =====================================
     # Relaciones Catálogos
     # =====================================

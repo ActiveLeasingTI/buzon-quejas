@@ -1,67 +1,55 @@
 {% extends "base.html" %}
-
 {% block content %}
-
 <div class="admin-login">
-
     <div class="login-card">
-
-        <img
-            src="{{ url_for('static', filename='img/logo.png') }}"
-            class="login-logo">
-
-        <h2 class="login-title">
-            Acceso Talento Humano
-        </h2><br>
-
-        {% if error %}
-        <div class="alert alert-danger">
-            {{ error }}
-        </div>
+        <img src="{{ url_for('static', filename='img/logo.png') }}" class="login-logo">
+        <h2 class="login-title">Acceso Administrativo</h2><br>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-warning">{{ message }}</div>
+            {% endfor %}
         {% endif %}
+        {% endwith %}
 
-        <form method="POST">
-
-            <div class="form-group">
-
-                <label>
-                    Correo corporativo
-                </label>
-
-                <input
-                    type="email"
-                    name="correo"
-                    class="form-control"
-                    required>
-
+            {% if error %}
+            <div class="login-error">
+                ⚠ {{ error }}
             </div>
+            {% endif %}
 
+        <form method="POST" onsubmit="return validarLogin();">
             <div class="form-group">
-
-                <label>
-                    Contraseña
-                </label>
-
-                <input
-                    type="password"
-                    name="password"
-                    class="form-control"
-                    required>
-
+                <label>Correo corporativo</label>
+                <input id="correo" type="email" name="correo" class="form-control" required>
+                <div id="error-correo" class="error-message">Debes utilizar un correo corporativo</div>
             </div>
-
-            <button
-                type="submit"
-                class="btn-login">
-
-                Ingresar
-
-            </button>
-
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn-login">Ingresar</button>
         </form>
-
     </div>
-
 </div>
 
+<script>
+
+function validarLogin(){
+    const correo = document.getElementById("correo");
+    const correoTexto = correo.value.trim().toLowerCase();
+    document.getElementById("error-correo").style.display = "none";
+    correo.classList.remove("error");
+    if(
+        !/^[a-zA-Z0-9._%+-]+@activeleasing\.com\.mx$/i.test(correoTexto)
+    ){
+        correo.classList.add("error");
+        document.getElementById("error-correo").style.display = "block";
+        correo.focus();
+        return false;
+    }
+    return true;
+}
+
+</script>
 {% endblock %}

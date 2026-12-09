@@ -10,18 +10,21 @@
 </head>
 <body>
 <header class="topbar">
-    <div class="topbar-container">
+    <div class="topbar-brand">
         <div class="brand">
             <img src="{{ url_for('static', filename='img/logo.png') }}" class="brand-logo">
-            <div>
-                <h2>Buzón Active Leasing</h2>
-            </div>
+            <h2>Buzón Active Leasing</h2>
         </div>
+    </div>
+    <div class="nav-menu">
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('logout') }}" class="btn-logout">Cerrar sesión</a>
+        {% endif %}
     </div>
 </header>
 {% block content %}
 {% endblock %}
-<footer class="footer">
+<footer>
     © 2026 Active Leasing · Sistema de Quejas y Sugerencias
 </footer>
 </body>

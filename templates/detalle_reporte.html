@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="detalle-container">
+    <a href="{{ url_for('dashboard') }}" class="btn-volver">← Volver al Dashboard</a>
+    <div class="detalle-header-card">
+        <div>
+            <h1>Reporte {{ reporte.folio }}</h1>
+            <p>Registrado el {{ reporte.fecha_registro.strftime('%d/%m/%Y') }}</p>
+        </div>
+        <div class="detalle-badges">
+            <span class="badge-estatus">{{ reporte.estatus }}</span>
+            <span class="badge-prioridad">{{ reporte.prioridad }}</span>
+        </div>
+    </div>
+    <div class="detalle-card">
+        <h2>Información General</h2>
+        <div class="info-grid">
+            <div><label>Tipo</label><p>{{ reporte.tipo.nombre }}</p></div>
+            <div><label>Categoría</label><p>{{ reporte.categoria.nombre }}</p></div>
+            <div><label>Departamento</label>
+                <p>{{ reporte.departamento.nombre if reporte.departamento else '-' }}</p>
+            </div>
+            <!-- <div><label>Tratamiento</label><p>{{ reporte.tratamiento }}</p></div> -->
+            {% if reporte.otro_tipo %}
+                <div><label>Otro tipo</label><p>{{ reporte.otro_tipo }}</p></div>
+            {% endif %}
+            {% if reporte.otra_categoria %}
+                <div>
+                    <label>Otra categoría</label>
+                    <p>{{ reporte.otra_categoria }}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="detalle-card">
+        <h2>Datos del Reportante</h2>
+        {% if reporte.anonimo %}
+            <div class="anonimo-box">
+                🕶️ Este reporte fue presentado de forma anónima.
+            </div>
+        {% else %}
+            <div class="info-grid">
+                <div>
+                    <label>Nombre</label>
+                    <p>{{ reporte.nombre }}</p>
+                </div>
+                <div>
+                    <label>Correo</label>
+                    <p>{{ reporte.correo }}</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    <div class="detalle-card">
+        <h2>Información Complementaria</h2>
+        <div class="info-grid">
+            <div>
+                <label>Fecha de ocurrencia</label>
+                <p>{{ reporte.fecha_ocurrencia or '-' }}</p>
+            </div>
+            <div>
+                <label>Frecuencia</label>
+                <p>{{ reporte.frecuencia or '-' }}</p>
+            </div>
+            <div>
+                <label>Reportado previamente</label>
+                <p>
+                    {{ 'Sí' if reporte.reportado_previamente else 'No' }}
+                </p>
+            </div>
+            <div>
+                <label>Reportado a</label>
+                <p>{{ reporte.reportado_a or '-' }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="detalle-card">
+        <h2>Descripción de la Situación</h2>
+        <div class="detalle-texto">
+            {{ reporte.descripcion }}
+        </div>
+    </div>
+    <div class="detalle-card">
+        <h2>Apoyo Solicitado</h2>
+        <div class="detalle-texto">
+            {{ reporte.apoyo_rh or 'No especificado.' }}
+        </div>
+    </div>
+    <div class="detalle-card">
+        <h2>Evidencias Adjuntas</h2>
+        {% if reporte.evidencias %}
+            {% for evidencia in reporte.evidencias %}
+                <div class="evidencia-item">
+                    <span>📎 {{ evidencia.archivo.split('\\')[-1].split('/')[-1] }}</span>
+                    <a href="{{ url_for('static', filename=evidencia.archivo) }}" target="_blank" class="btn-ver-evidencia">Ver evidencia</a>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="sin-evidencias">No se adjuntaron evidencias.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

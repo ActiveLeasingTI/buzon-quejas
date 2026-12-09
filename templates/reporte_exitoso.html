@@ -25,7 +25,7 @@
         <div class="step-navigation">
             <a href="{{ url_for('nuevo_reporte') }}" class="btn-primary">Generar nuevo reporte</a>
             {% if not anonimo %}
-                <a href="" class="btn-primary">Consultar estado</a>
+                <a href="{{ url_for('consultar_estado') }}" class="btn-primary">Consultar solicitud</a>
             {% endif %}
         </div>
     </div>

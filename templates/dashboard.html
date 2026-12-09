@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1>{{ titulo_dashboard }}</h1>
+        </div>
+    </div>
+    <div class="dashboard-resumen">
+        <div class="card-kpi total">
+            <span>Total Reportes</span>
+            <h2>{{ total_reportes }}</h2>
+        </div>
+        <div class="card-kpi recibidos">
+            <span>Recibidos</span>
+            <h2>{{ recibidos }}</h2>
+        </div>
+        <div class="card-kpi proceso">
+            <span>En Proceso</span>
+            <h2>{{ en_proceso }}</h2>
+        </div>
+        <div class="card-kpi cerrados">
+            <span>Cerrados</span>
+            <h2>{{ cerrados }}</h2>
+        </div>
+    </div>
+    <div class="table-card">
+        <div class="table-header">
+            <h2>Solicitudes recientes</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Folio</th>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th>Departamento</th>
+                        <th>Estatus</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reporte in reportes %}
+                    <tr>
+                        <td>{{ reporte.folio }}</td>
+                        <td>{{ reporte.fecha_registro.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ reporte.tipo.nombre }}</td>
+                        <td>{{ reporte.departamento.nombre if reporte.departamento else '-' }}</td>
+                        <td><span class="status-badge {{ reporte.estatus|lower|replace(' ','-') }}">{{ reporte.estatus }}</span></td>
+                        <td><a href="{{ url_for('detalle_reporte', id=reporte.id) }}" class="btn-ver">Ver</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
