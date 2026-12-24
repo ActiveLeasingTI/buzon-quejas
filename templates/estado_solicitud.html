@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="detalle-container">
+    <div class="detalle-header-card">
+        <div>
+            <h1>{{ reporte.folio }}</h1>
+            <p>Estado actual de la solicitud</p>
+        </div>
+        <div class="detalle-badges">
+            <span class="badge-estatus">{{ reporte.estatus }}</span>
+        </div>
+    </div>
+    <div class="detalle-card">
+        <h2>Información General</h2>
+        <div class="info-grid">
+            <div>
+                <label>Área Seguimiento</label>
+                <span class="canal-badge {{ (reporte.canal or '')|lower }}">
+                    {% if reporte.canal == "TH" %}
+                        Talento Humano
+                    {% elif reporte.canal == "OMBUDSMAN" %}
+                        Ombudsman
+                    {% else %}
+                        {{ reporte.canal or '-' }}
+                    {% endif %}
+                </span>
+            </div>
+            <div>
+                <label>Prioridad</label>
+                <p>{{ (reporte.prioridad or 'SIN PRIORIDAD')|replace('-', ' ')|lower|capitalize }}</p>
+            </div>
+            <div>
+                <label>Fecha de registro</label>
+                <p>{{ reporte.fecha_registro.strftime('%d/%m/%Y %H:%M') }}</p>
+            </div>
+            <div>
+                <label>Estatus</label>
+                <p>{{ (reporte.estatus or 'SIN INFORMACIÓN')|lower|capitalize }}</p>
+            </div>
+        </div><br>
+        <div class="step-navigation">
+            <a href="{{ url_for('nuevo_reporte') }}" class="btn-primary">Generar nuevo reporte</a>
+            <a href="{{ url_for('consultar_estado') }}" class="btn-primary">Consultar otra solicitud</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

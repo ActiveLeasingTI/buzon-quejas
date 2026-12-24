@@ -115,6 +115,11 @@ class Reporte(db.Model):
         db.Text
     )
 
+    fecha_actualizacion = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
     # =====================================
     # Control RH
     # =====================================
@@ -126,7 +131,7 @@ class Reporte(db.Model):
 
     prioridad = db.Column(
         db.String(20),
-        default="MEDIA"
+        default="BAJA"
     )
 
     responsable_rh = db.Column(

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <div>
+            <h1>Editar usuario</h1>
+            <p>
+                Modifica la información y los permisos
+                de la cuenta seleccionada.
+            </p>
+        </div>
+        <a href="{{ url_for('admin_usuarios') }}" class="admin-btn-volver">Volver a usuarios</a>
+    </div>
+    <section class="admin-seccion admin-editar-contenedor">
+        <div class="admin-editar-titulo">
+            <h2>Información de la cuenta</h2>
+            <p>
+                Actualiza los datos necesarios y guarda
+                los cambios.
+            </p>
+        </div>
+        <form method="POST" action="{{ url_for('admin_editar_usuario', id=usuario.id) }}" class="admin-editar-formulario">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="admin-editar-campo">
+                <label for="nombre">Nombre completo</label>
+                <input type="text" id="nombre" name="nombre" value="{{ usuario.nombre }}" maxlength="200" required>
+            </div>
+            <div class="admin-editar-campo">
+                <label for="correo">Correo corporativo</label>
+                <input type="email" id="correo" name="correo" value="{{ usuario.correo }}" maxlength="255" pattern="[a-zA-Z0-9._%+\-]+@activeleasing\.com\.mx"
+                title="El correo debe terminar en @activeleasing.com.mx" autocomplete="email" required>
+            <small>
+                Solo se permiten correos corporativos
+                con el dominio @activeleasing.com.mx.
+            </small>
+            </div>
+            <div class="admin-editar-campo">
+                <label for="rol">Rol del usuario</label>
+                <select id="rol" name="rol" required>
+                    {% for rol_item in roles_permitidos %}
+                        <option value="{{ rol_item.codigo }}" {% if usuario.rol_id == rol_item.id %}selected{% endif %}>
+                            {{ rol_item.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <small>
+                    El rol determina las secciones
+                    del sistema a las que puede acceder.
+                </small>
+            </div>
+            <div class="admin-editar-campo">
+                <label>Estado de la cuenta</label>
+                <div class="admin-editar-estado">
+                    {% if usuario.activo %}
+                        <span class="admin-estado activo">Activo</span>
+                    {% else %}
+                        <span class="admin-estado inactivo">Inactivo</span>
+                    {% endif %}
+                </div>
+                <small>
+                    La activación y desactivación
+                    se administra desde el listado de usuarios.
+                </small>
+            </div>
+            <div class="admin-editar-informacion">
+                <h3>Información del sistema</h3>
+                <div class="admin-editar-dato">
+                    <span>ID de usuario</span>
+                    <strong>{{ usuario.id }}</strong>
+                </div>
+                <div class="admin-editar-dato">
+                    <span>Fecha de creación</span>
+                    <strong>
+                        {% if usuario.fecha_creacion %}
+                            {{ usuario.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}
+                        {% else %}
+                            No disponible
+                        {% endif %}
+                    </strong>
+                </div>
+                <div class="admin-editar-dato">
+                    <span>Último acceso</span>
+                    <strong>
+                        {% if usuario.ultimo_acceso %}
+                            {{ usuario.ultimo_acceso.strftime('%d/%m/%Y %H:%M') }}
+                        {% else %}
+                            Sin accesos
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+            <div class="admin-editar-acciones">
+                <a href="{{ url_for('admin_usuarios') }}" class="admin-editar-cancelar">Cancelar</a>
+                <button type="submit" class="admin-editar-guardar">Guardar cambios</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

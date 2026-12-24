@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <div>
+            <h1>Administración del Sistema</h1>
+            <p>
+                Gestión de usuarios, permisos y accesos
+                del Buzón Active Leasing.
+            </p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="admin-btn-volver">← Volver al Dashboard</a>
+    </div>
+    <div class="admin-resumen">
+        <div class="admin-kpi">
+            <span>Total de usuarios</span>
+            <strong>{{ total_usuarios }}</strong>
+        </div>
+        <div class="admin-kpi activo">
+            <span>Usuarios activos</span>
+            <strong>{{ usuarios_activos }}</strong>
+        </div>
+        <div class="admin-kpi inactivo">
+            <span>Usuarios inactivos</span>
+            <strong>{{ usuarios_inactivos }}</strong>
+        </div>
+        <div class="admin-kpi administrador">
+            <span>Administradores</span>
+            <strong>{{ total_administradores }}</strong>
+        </div>
+    </div>
+    <div class="admin-seccion">
+        <h2>Módulos de administración</h2>
+        <div class="admin-modulos">
+            <!-- USUARIOS -->
+            <div class="admin-modulo">
+                <div class="admin-modulo-icono">👥</div>
+                <h3>Usuarios</h3>
+                <p>
+                    Consultar, editar, activar
+                    y desactivar cuentas del sistema.
+                </p>
+                <span class="admin-modulo-pendiente">
+                    <a href="{{ url_for('admin_usuarios') }}" class="admin-modulo-enlace">Administrar usuarios →</a>
+                </span>
+            </div>
+            <!-- ROLES Y PERMISOS -->
+            <div class="admin-modulo">
+                <div class="admin-modulo-icono">🔐</div>
+                <h3>Roles y permisos</h3>
+                <p>
+                    Administrar los permisos de acceso
+                    a las funciones del sistema.
+                </p>
+                <span class="admin-modulo-pendiente">
+                    Próximamente
+                </span>
+            </div>
+            <!-- INVITACIONES -->
+            <div class="admin-modulo">
+                <div class="admin-modulo-icono">✉️</div>
+                <h3>Invitaciones</h3>
+                <p>
+                    Generar tokens de activación
+                    de un solo uso para nuevos usuarios.
+                </p>
+                <span class="admin-modulo-pendiente">
+                    Próximamente
+                </span>
+            </div>
+            <!-- AUDITORÍA -->
+            <div class="admin-modulo">
+                <div class="admin-modulo-icono">📋</div>
+                <h3>Auditoría</h3>
+                <p>
+                    Consultar los movimientos
+                    administrativos realizados.
+                </p>
+                <span class="admin-modulo-pendiente">
+                    Próximamente
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="admin-seccion">
+        <h2>Usuarios recientes</h2>
+        <div class="admin-tabla-contenedor">
+            <table class="admin-tabla">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Correo</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios_recientes %}
+                    <tr>
+                        <td>{{ usuario.nombre }}</td>
+                        <td>{{ usuario.correo }}</td>
+                        <td>
+                            <span class="admin-rol {{ (usuario.rol or '')|lower }}">
+                                {{ usuario.rol.nombre if usuario.rol else "Sin rol" }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if usuario.activo %}
+                                <span class="admin-estado activo">
+                                    Activo
+                                </span>
+                            {% else %}
+                                <span class="admin-estado inactivo">
+                                    Inactivo
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="admin-sin-datos">
+                            No hay usuarios registrados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

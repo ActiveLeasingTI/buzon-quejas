@@ -2,58 +2,530 @@
 {% block content %}
 <div class="dashboard-container">
     <div class="dashboard-header">
-        <div>
-            <h1>{{ titulo_dashboard }}</h1>
-        </div>
+        <h1>{{ titulo_dashboard }}</h1>
+        <p>Gestión de Quejas, Sugerencias y Reconocimientos</p>
     </div>
-    <div class="dashboard-resumen">
-        <div class="card-kpi total">
-            <span>Total Reportes</span>
-            <h2>{{ total_reportes }}</h2>
-        </div>
-        <div class="card-kpi recibidos">
-            <span>Recibidos</span>
-            <h2>{{ recibidos }}</h2>
-        </div>
-        <div class="card-kpi proceso">
-            <span>En Proceso</span>
-            <h2>{{ en_proceso }}</h2>
-        </div>
-        <div class="card-kpi cerrados">
-            <span>Cerrados</span>
-            <h2>{{ cerrados }}</h2>
-        </div>
+    <!-- =====================================
+        INDICADORES INTERACTIVOS
+    ===================================== -->
+
+    <div class="dashboard-resumen dashboard-indicadores">
+        <a href="{{ url_for('dashboard') }}" class="card-kpi total kpi-interactivo {% if not estatus and not prioridad %}activo{% endif %}">
+            <div class="kpi-contenido">
+                <span>Todas las solicitudes</span>
+                <h2>{{ total_reportes }}</h2>
+            </div>
+        </a>
+        <a href="{{ url_for('dashboard', estatus='RECIBIDO') }}" class="card-kpi recibidos kpi-interactivo {% if estatus == 'RECIBIDO' %}activo{% endif %}">
+            <div class="kpi-contenido">
+                <span>Recibidas</span>
+                <h2>{{ recibidos }}</h2>
+            </div>
+        </a>
+        <a href="{{ url_for('dashboard', estatus='EN PROCESO') }}" class="card-kpi proceso kpi-interactivo {% if estatus == 'EN PROCESO' %}activo{% endif %}">
+            <div class="kpi-contenido">
+                <span>En proceso</span>
+                <h2>{{ en_proceso }}</h2>
+            </div>
+        </a>
+        <a href="{{ url_for('dashboard', estatus='CERRADO') }}" class="card-kpi cerrados kpi-interactivo {% if estatus == 'CERRADO' %}activo{% endif %}">
+            <div class="kpi-contenido">
+                <span>Cerradas</span>
+                <h2>{{ cerrados }}</h2>
+            </div>
+        </a>
+        <a href="{{ url_for('dashboard', prioridad='ALTA') }}" class="card-kpi alta kpi-interactivo {% if prioridad == 'ALTA' %}activo{% endif %}">
+            <div class="kpi-contenido">
+                <span>Prioridad alta</span>
+                <h2>{{ prioridad_alta }}</h2>
+            </div>
+        </a>
+        <a href="{{ url_for('dashboard', prioridad='SIN-PRIORIDAD') }}" class="card-kpi sin-prioridad kpi-interactivo {% if prioridad == 'SIN-PRIORIDAD' %}activo{% endif %}">
+            <div class="kpi-contenido">
+                <span>Sin prioridad</span>
+                <h2>{{ sin_prioridad }}</h2>
+            </div>
+        </a>
     </div>
-    <div class="table-card">
+    <!-- =====================================
+         TARJETA DE SOLICITUDES
+    ===================================== -->
+    <div class="table-card" id="gestion-solicitudes">
         <div class="table-header">
-            <h2>Solicitudes recientes</h2>
+            <h2>Gestión de Solicitudes</h2>
+            <p>Consulta, organiza y filtra las solicitudes registradas.</p>
         </div>
+        <!-- =====================================
+            PANEL DESPLEGABLE DE FILTROS
+        ===================================== -->
+
+        <details class="filtros-panel">
+            <summary class="filtros-toggle">
+                <span>⚙ Filtros y ordenamiento</span>
+                <span class="filtros-indicador">▼</span>
+            </summary>
+                <!-- =====================================
+                    FILTROS
+                ===================================== -->
+        
+                <form method="GET" action="{{ url_for('dashboard') }}#gestion-solicitudes" class="dashboard-filtros" id="formFiltros">
+                    <div class="filtro-grupo">
+                        <label for="filtro-folio">Buscar folio</label>
+                        <input type="search" id="filtro-folio" name="folio" class="form-control" placeholder="Ej. ALTH-20261216-0001" value="{{ folio }}">
+                    </div>
+                    <div class="filtro-grupo">
+                        <label for="filtro-tipo">Tipo de comunicación</label>
+                        <select id="filtro-tipo" name="tipo_id" class="form-control">
+                            <option value="">Todos</option>
+                            {% for tipo in tipos %}
+                            <option value="{{ tipo.id }}" {% if tipo.id == tipo_id %} selected {% endif %}>{{ tipo.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filtro-grupo">
+                        <label for="filtro-departamento">Departamento</label>
+                        <select id="filtro-departamento" name="departamento_id" class="form-control">
+                            <option value="">Todos</option>
+                            {% for departamento in departamentos %}
+                            <option value="{{ departamento.id }}" {% if departamento.id == departamento_id %} selected {% endif %}>
+                                {{ departamento.nombre }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filtro-grupo">
+                        <label for="filtro-estatus">Estatus</label>
+                        <select id="filtro-estatus" name="estatus" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="RECIBIDO" {% if estatus == "RECIBIDO" %} selected {% endif %}>Recibido</option>
+                            <option value="EN PROCESO" {% if estatus == "EN PROCESO" %} selected {% endif %}>En proceso</option>
+                            <option value="CERRADO" {% if estatus == "CERRADO" %} selected {% endif %}>Cerrado</option>
+                        </select>
+                    </div>
+                    <div class="filtro-grupo">
+                        <label for="filtro-prioridad">Prioridad</label>
+                        <select id="filtro-prioridad" name="prioridad" class="form-control">
+                            <option value="">Todas</option>
+                            <option value="SIN-PRIORIDAD" {% if prioridad == "SIN-PRIORIDAD" %} selected {% endif %}>Sin prioridad</option>
+                            <option value="BAJA" {% if prioridad == "BAJA" %} selected {% endif %}>Baja</option>
+                            <option value="MEDIA" {% if prioridad == "MEDIA" %} selected {% endif %}>Media</option>
+                            <option value="ALTA" {% if prioridad == "ALTA" %} selected {% endif %}>Alta</option>
+                        </select>
+                    </div>
+                    <div class="filtro-grupo">
+                        <label for="filtro-orden">Ordenar por</label>
+                        <select id="filtro-orden" name="orden" class="form-control">
+                            <option value="fecha" {% if orden == "fecha" %} selected {% endif %}>Fecha</option>
+                            <option value="folio" {% if orden == "folio" %} selected {% endif %}>Folio</option>
+                            <option value="tipo" {% if orden == "tipo" %} selected {% endif %}>Tipo</option>
+                            <option value="departamento" {% if orden == "departamento" %} selected {% endif %}>Departamento</option>
+                            <option value="estatus" {% if orden == "estatus" %} selected {% endif %}>Estatus</option>
+                            <option value="prioridad" {% if orden == "prioridad" %} selected {% endif %}>Prioridad</option>
+                        </select>
+                    </div>
+                    <div class="filtro-grupo">
+                        <label for="filtro-direccion">Dirección</label>
+                        <select id="filtro-direccion" name="direccion" class="form-control">
+                            <option value="desc" {% if direccion == "desc" %} selected {% endif %}>Descendente</option>
+                            <option value="asc" {% if direccion == "asc" %} selected {% endif %}>Ascendente</option>
+                        </select>
+                    </div>
+                    <div class="filtro-grupo">
+                        <label for="filtro-limite">Mostrar registros</label>
+                        <select id="filtro-limite" name="limite" class="form-control">
+                            {% for cantidad in [5, 10, 25, 50] %}
+                            <option value="{{ cantidad }}" {% if limite == cantidad %} selected {% endif %}>
+                                {{ cantidad }} registros
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filtro-acciones">
+                        <button type="submit" class="btn-primary">Aplicar filtros</button>
+                        <a href="{{ url_for('dashboard') }}#gestion-solicitudes" class="btn-secondary">Limpiar filtros</a>
+                    </div>
+                </form>
+        </details>
+        <!-- =====================================
+            BARRA DE SELECCIÓN
+        ===================================== -->
+        <div class="solicitudes-toolbar">
+            <div class="solicitudes-toolbar-info">
+                <span class="toolbar-indicador"></span>
+                <span id="contadorSeleccionados" aria-live="polite">
+                    Ninguna solicitud seleccionada
+                </span>
+            </div>
+            <button type="button" id="limpiarSeleccion" class="btn-limpiar-seleccion" disabled>
+                Limpiar selección
+            </button>
+        </div>
+        <!-- =====================================
+            TABLA ADMINISTRATIVA
+        ===================================== -->
         <div class="table-responsive">
-            <table class="dashboard-table">
+            <table class="dashboard-table tabla-gestion" id="tablaSolicitudes">
                 <thead>
                     <tr>
-                        <th>Folio</th>
-                        <th>Fecha</th>
-                        <th>Tipo</th>
-                        <th>Departamento</th>
-                        <th>Estatus</th>
-                        <th>Acción</th>
+                        <th class="col-seleccion">
+                            <input type="checkbox" id="seleccionarTodos" aria-label="Seleccionar todas las solicitudes visibles">
+                        </th>
+                        <th>
+                            <button type="button" class="tabla-ordenar" data-orden="folio">
+                                Folio
+                                <span class="orden-icono">
+                                    {% if orden == 'folio' %}
+                                        {{ '▲' if direccion == 'asc' else '▼' }}
+                                    {% else %}
+                                        ↕
+                                    {% endif %}
+                                </span>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="tabla-ordenar" data-orden="fecha">
+                                Fecha
+                                <span class="orden-icono">
+                                    {% if orden == 'fecha' %}
+                                        {{ '▲' if direccion == 'asc' else '▼' }}
+                                    {% else %}
+                                        ↕
+                                    {% endif %}
+                                </span>
+                            </button>
+                        </th>
+                        <th>
+                            <button type="button" class="tabla-ordenar" data-orden="tipo">
+                                Tipo
+                                <span class="orden-icono">
+                                    {% if orden == 'tipo' %}
+                                        {{ '▲' if direccion == 'asc' else '▼' }}
+                                    {% else %}
+                                        ↕
+                                    {% endif %}
+                                </span>
+                            </button>
+                        </th>
+                        <th>Categoría</th>
+                        <th>
+                            <button type="button" class="tabla-ordenar" data-orden="departamento">
+                                Departamento
+                                <span class="orden-icono">
+                                    {% if orden == 'departamento' %}
+                                        {{ '▲' if direccion == 'asc' else '▼' }}
+                                    {% else %}
+                                        ↕
+                                    {% endif %}
+                                </span>
+                            </button>
+                        </th>
+                        <th>Canal</th>
+                        <th class="col-centrada">
+                            <button type="button" class="tabla-ordenar" data-orden="estatus">
+                                Estatus
+                                <span class="orden-icono">
+                                    {% if orden == 'estatus' %}
+                                        {{ '▲' if direccion == 'asc' else '▼' }}
+                                    {% else %}
+                                        ↕
+                                    {% endif %}
+                                </span>
+                            </button>
+                        </th>
+                        <th class="col-centrada">
+                            <button type="button" class="tabla-ordenar" data-orden="prioridad">
+                                Prioridad
+                                <span class="orden-icono">
+                                    {% if orden == 'prioridad' %}
+                                        {{ '▲' if direccion == 'asc' else '▼' }}
+                                    {% else %}
+                                        ↕
+                                    {% endif %}
+                                </span>
+                            </button>
+                        </th>
+                        <th class="col-centrada">Acción</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for reporte in reportes %}
+                    <tr class="fila-solicitud">
+                        <td class="col-seleccion">
+                            <input type="checkbox" class="checkbox-solicitud" value="{{ reporte.id }}"
+                                aria-label="Seleccionar solicitud {{ reporte.folio }}">
+                        </td>
+                        <td>
+                            <a href="{{ url_for('detalle_reporte', id=reporte.id) }}" class="folio-enlace">
+                                {{ reporte.folio }}
+                            </a>
+                        </td>
+                        <td class="fecha-columna">
+                            {% if reporte.fecha_registro %}
+                                {{ reporte.fecha_registro.strftime('%d/%m/%Y') }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if reporte.otro_tipo %}
+                                {{ reporte.otro_tipo }}
+                            {% elif reporte.tipo %}
+                                {{ reporte.tipo.nombre }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if reporte.otra_categoria %}
+                                {{ reporte.otra_categoria }}
+                            {% elif reporte.categoria %}
+                                {{ reporte.categoria.nombre }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {{ reporte.departamento.nombre if reporte.departamento else '-' }}
+                        </td>
+                        <td>
+                            <span class="canal-badge {{ reporte.canal|lower }}">
+                                {% if reporte.canal == "TH" %}
+                                    Talento Humano
+                                {% elif reporte.canal == "OMBUDSMAN" %}
+                                    Ombudsman
+                                {% else %}
+                                    {{ reporte.canal }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td class="col-centrada">
+                            <span class="status-badge {{ (reporte.estatus or '')|lower|replace(' ', '-') }}">
+                                {{ reporte.estatus or '-' }}
+                            </span>
+                        </td>
+                        <td class="col-centrada">
+                            <span class="badge-prioridad {{ (reporte.prioridad or 'SIN-PRIORIDAD')|lower|replace(' ', '-') }}">
+                                {{ reporte.prioridad or 'SIN PRIORIDAD' }}
+                            </span>
+                        </td>
+                        <td class="col-centrada">
+                            <a href="{{ url_for('detalle_reporte', id=reporte.id) }}" class="btn-ver">Ver detalle</a>
+                        </td>
+                    </tr>
+                    {% else %}
                     <tr>
-                        <td>{{ reporte.folio }}</td>
-                        <td>{{ reporte.fecha_registro.strftime('%d/%m/%Y') }}</td>
-                        <td>{{ reporte.tipo.nombre }}</td>
-                        <td>{{ reporte.departamento.nombre if reporte.departamento else '-' }}</td>
-                        <td><span class="status-badge {{ reporte.estatus|lower|replace(' ','-') }}">{{ reporte.estatus }}</span></td>
-                        <td><a href="{{ url_for('detalle_reporte', id=reporte.id) }}" class="btn-ver">Ver</a></td>
+                        <td colspan="10">
+                            <div class="empty-state">
+                                No se encontraron solicitudes
+                                con los filtros seleccionados.
+                            </div>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
+        <div class="dashboard-paginacion">
+            <div class="paginacion-info">
+                Mostrando
+                {{ paginacion.first }}
+                a
+                {{ paginacion.last }}
+                de
+                {{ paginacion.total }}
+                solicitudes
+            </div>
+            <div class="paginacion-botones">
+                {% if paginacion.has_prev %}
+                <a href="{{ url_for('dashboard', pagina=paginacion.prev_num, limite=limite, orden=orden, direccion=direccion, folio=folio,
+                        tipo_id=tipo_id or '', departamento_id=departamento_id or '', estatus=estatus, prioridad=prioridad) }}" class="btn-paginacion">
+                    Anterior
+                </a>
+                {% endif %}
+                {% if paginacion.pages > 0 %}
+                    <span class="pagina-actual">
+                        Página {{ paginacion.page }}
+                        de {{ paginacion.pages }}
+                    </span>
+                {% else %}
+                    <span class="pagina-actual">Página 0 de 0</span>
+                {% endif %}
+                {% if paginacion.has_next %}
+                <a href="{{ url_for('dashboard', pagina=paginacion.next_num, limite=limite, orden=orden, direccion=direccion, folio=folio,
+                    tipo_id=tipo_id or '', departamento_id=departamento_id or '', estatus=estatus, prioridad=prioridad ) }}#gestion-solicitudes"
+                    class="btn-paginacion">Siguiente</a>
+                {% endif %}
+            </div>
+        </div>
     </div>
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const botones = document.querySelectorAll(".tabla-ordenar");
+
+    botones.forEach(function (boton) {
+
+        boton.addEventListener("click", function () {
+
+            const nuevoOrden = this.dataset.orden;
+
+            const parametros = new URLSearchParams(
+                window.location.search
+            );
+
+            const ordenActual =
+                parametros.get("orden") || "fecha";
+
+            const direccionActual =
+                parametros.get("direccion") || "desc";
+
+            let nuevaDireccion = "asc";
+
+            if (nuevoOrden === ordenActual) {
+
+                nuevaDireccion =
+                    direccionActual === "asc"
+                    ? "desc"
+                    : "asc";
+
+            }
+
+            parametros.set("orden", nuevoOrden);
+
+            parametros.set("direccion", nuevaDireccion);
+
+            // Regresar a la primera página
+            parametros.set("pagina", "1");
+
+            window.location.href = window.location.pathname + "?" + parametros.toString() + "#gestion-solicitudes";
+
+        });
+
+    });
+
+});
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const tabla = document.getElementById("tablaSolicitudes");
+
+    if (!tabla) return;
+
+    const seleccionarTodos = document.getElementById("seleccionarTodos");
+
+    const checkboxes = Array.from(
+        tabla.querySelectorAll(".checkbox-solicitud")
+    );
+
+    const contador = document.getElementById("contadorSeleccionados");
+
+    const btnLimpiar = document.getElementById("limpiarSeleccion");
+
+
+    // =====================================
+    // ACTUALIZAR SELECCIÓN
+    // =====================================
+
+    function actualizarSeleccion() {
+
+        const seleccionados = checkboxes.filter(
+            checkbox => checkbox.checked
+        );
+
+        const cantidad = seleccionados.length;
+
+        if (cantidad === 0) {
+
+            contador.textContent =
+                "Ninguna solicitud seleccionada";
+
+        } else {
+
+            contador.textContent =
+                cantidad === 1
+                ? "1 solicitud seleccionada"
+                : `${cantidad} solicitudes seleccionadas`;
+
+        }
+
+        btnLimpiar.disabled = cantidad === 0;
+
+        seleccionarTodos.checked =
+            checkboxes.length > 0 &&
+            cantidad === checkboxes.length;
+
+        seleccionarTodos.indeterminate =
+            cantidad > 0 &&
+            cantidad < checkboxes.length;
+
+        checkboxes.forEach(function (checkbox) {
+
+            const fila = checkbox.closest("tr");
+
+            if (fila) {
+
+                fila.classList.toggle(
+                    "fila-seleccionada",
+                    checkbox.checked
+                );
+
+            }
+
+        });
+
+    }
+
+
+    // =====================================
+    // SELECCIONAR TODOS LOS VISIBLES
+    // =====================================
+
+    seleccionarTodos.addEventListener("change", function () {
+
+        checkboxes.forEach(function (checkbox) {
+
+            checkbox.checked = seleccionarTodos.checked;
+
+        });
+
+        actualizarSeleccion();
+
+    });
+
+
+    // =====================================
+    // SELECCIONAR INDIVIDUAL
+    // =====================================
+
+    checkboxes.forEach(function (checkbox) {
+
+        checkbox.addEventListener("change", actualizarSeleccion);
+
+    });
+
+
+    // =====================================
+    // LIMPIAR SELECCIÓN
+    // =====================================
+
+    btnLimpiar.addEventListener("click", function () {
+
+        checkboxes.forEach(function (checkbox) {
+
+            checkbox.checked = false;
+
+        });
+
+        actualizarSeleccion();
+
+    });
+
+
+    actualizarSeleccion();
+
+});
+</script>
 {% endblock %}

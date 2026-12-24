@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <div>
+            <h1>Administración de Usuarios</h1>
+            <p>
+                Consulta y administra las cuentas
+                autorizadas para acceder al sistema.
+            </p>
+        </div>
+        <a href="{{ url_for('admin_panel') }}" class="admin-btn-volver">← Volver a Administración</a>
+    </div>
+    <section class="admin-seccion">
+        <div class="admin-usuarios-encabezado">
+            <h2>Usuarios registrados</h2>
+            <span class="admin-total-registros">{{ usuarios|length }} usuarios</span>
+        </div>
+        <form method="GET" action="{{ url_for('admin_usuarios') }}" class="admin-usuarios-filtros">
+            <div class="filtro-grupo">
+                <label for="buscar-usuario">
+                    Buscar usuario
+                </label>
+                <input type="search" id="buscar-usuario" name="buscar" class="form-control" placeholder="Nombre o correo..." value="{{ buscar }}">
+            </div>
+            <div class="filtro-grupo">
+                <label for="filtro-rol">Rol</label>
+                <select id="filtro-rol" name="rol" class="form-control">
+                    <option value="">Todos los roles</option>
+                    {% for rol_item in roles %}
+                        <option value="{{ rol_item.codigo }}" {% if rol == rol_item.codigo %}selected{% endif %}>
+                            {{ rol_item.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filtro-grupo">
+                <label for="filtro-estado">Estado</label>
+                <select id="filtro-estado" name="estado" class="form-control">
+                    <option value="">Todos</option>
+                    <option value="activo"
+                        {% if estado == "activo" %}selected{% endif %}>
+                        Activos
+                    </option>
+                    <option value="inactivo"
+                        {% if estado == "inactivo" %}selected{% endif %}>
+                        Inactivos
+                    </option>
+                </select>
+            </div>
+            <div class="admin-filtros-acciones">
+                <button type="submit" class="btn-primary">Buscar</button>
+                <a href="{{ url_for('admin_usuarios') }}" class="btn-secondary">Limpiar</a>
+            </div>
+        </form>
+        <div class="admin-tabla-contenedor">
+            <table class="admin-tabla">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Correo electrónico</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Último acceso</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td><strong>{{ usuario.nombre }}</strong></td>
+                        <td>{{ usuario.correo }}</td>
+                        <td>
+                            <span class="admin-rol {{ (usuario.rol or '')|lower }}">
+                                {{ usuario.rol.nombre if usuario.rol else "Sin rol" }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if usuario.activo %}
+                                <span class="admin-estado activo">Activo</span>
+                            {% else %}
+                                <span class="admin-estado inactivo">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if usuario.ultimo_acceso %}
+                                {{ usuario.ultimo_acceso.strftime('%d/%m/%Y %H:%M') }}
+                            {% else %}
+                                Sin accesos
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="admin-usuario-acciones">
+                            <a href="{{ url_for('admin_editar_usuario', id=usuario.id) }}" class="admin-btn-editar">Editar</a>
+                            {% if usuario.id == current_user.id %}
+                                <span class="admin-accion-protegida">Tu cuenta</span>
+                            {% else %}
+                                <form method="POST" action="{{ url_for('admin_cambiar_estado_usuario', id=usuario.id) }}" class="admin-form-estado">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    {% if usuario.activo %}
+                                        <button type="submit" class="admin-btn-desactivar" onclick="return confirm('¿Desactivar esta cuenta?');">
+                                            Desactivar
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" class="admin-btn-activar" onclick="return confirm('¿Activar esta cuenta?');">
+                                            Activar
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="admin-sin-datos">No se encontraron usuarios.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

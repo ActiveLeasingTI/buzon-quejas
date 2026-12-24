@@ -6,26 +6,59 @@
     <title>Buzón Active Leasing</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
-    
 </head>
 <body>
-<header class="topbar">
-    <div class="topbar-brand">
-        <div class="brand">
-            <img src="{{ url_for('static', filename='img/logo.png') }}" class="brand-logo">
-            <h2>Buzón Active Leasing</h2>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <div class="brand">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" class="brand-logo" alt="Active Leasing">
+                <h2>Buzón Active Leasing</h2>
+            </div>
         </div>
-    </div>
-    <div class="nav-menu">
-        {% if current_user.is_authenticated %}
-            <a href="{{ url_for('logout') }}" class="btn-logout">Cerrar sesión</a>
+        <div class="nav-menu">
+            <div class="topbar-acciones">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('dashboard') }}" class="topbar-dashboard">Dashboard</a>
+                    {% if current_user.rol and current_user.rol.codigo == "ADMIN" and current_user.activo %}
+                        <a href="{{ url_for('admin_panel') }}" class="topbar-admin">Admin</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}" class="topbar-logout">Cerrar sesión</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            <div class="flash-container" role="status" aria-live="polite">
+                {% for categoria, mensaje in mensajes %}
+                    <div class="flash-message flash-{{ categoria }}">
+                        <span class="flash-texto">{{ mensaje }}</span>
+                        <button type="button" class="flash-cerrar" aria-label="Cerrar notificación" onclick="this.parentElement.remove()">
+                            &times;
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
         {% endif %}
-    </div>
-</header>
-{% block content %}
-{% endblock %}
-<footer>
-    © 2026 Active Leasing · Sistema de Quejas y Sugerencias
-</footer>
+    {% endwith %}
+    {% block content %}
+    {% endblock %}
+    <footer>&copy; 2026 Active Leasing &middot; Sistema de Quejas y Sugerencias</footer>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const alertas = document.querySelectorAll(".flash-message");
+            alertas.forEach(function (alerta) {
+                // Esperar 5 segundos
+                setTimeout(function () {
+                    // Iniciar animacion de salida
+                    alerta.classList.add("flash-ocultar");
+                    // Eliminar despues de la animacion
+                    setTimeout(function () {
+                        alerta.remove();
+                    }, 400);
+                }, 5000);
+            });
+        });
+    </script>
 </body>
 </html>

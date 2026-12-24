@@ -19,6 +19,7 @@
             {% endif %}
 
         <form method="POST" onsubmit="return validarLogin();">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
                 <label>Correo corporativo</label>
                 <input id="correo" type="email" name="correo" class="form-control" required>

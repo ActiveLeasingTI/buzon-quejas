@@ -1,6 +1,38 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% block content %}
-<div class="report-container parrafo">
-<h1>Consultar estado de la Solicitud</h1>
+<div class="report-container">
+    <div class="step-card">
+        <h2>Consulta de Estado</h2>
+        <div class="privacy-notice">
+            <p><strong>Importante:</strong>
+                Las solicitudes anónimas
+                no pueden ser consultadas
+                mediante este portal, ya que
+                no cuentan con un folio de seguimiento.
+            </p>
+            <p><strong>Utiliza el folio y el correo
+                electrónico registrados al
+                momento de generar la solicitud.</strong>
+            </p>
+        </div>
+        {% if error %}
+            <div class="login-error">{{ error }}</div>
+        {% endif %}
+        <form method="POST" action="{{ url_for('buscar_estado') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label>Folio</label>
+                <input type="text" name="folio" class="form-control" placeholder="AL......." required>
+            </div>
+            <div class="form-group">
+                <label>Correo corporativo</label>
+                <input type="email" name="correo" class="form-control" placeholder="usuario@activeleasing.com.mx" required>
+            </div>
+            <div class="step-navigation">
+                <button type="submit" class="btn-primary">Consultar solicitud</button>
+                <a href="{{ url_for('nuevo_reporte') }}" class="btn-secondary">Generar nuevo reporte</a>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}

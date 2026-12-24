@@ -2,6 +2,7 @@
 {% block content %}
 <div class="report-container parrafo">
     <form id="formReporte" method="POST" action="{{ url_for('guardar_reporte') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <!-- Barra progreso -->
         <div class="progress-bar">
             <div class="progress-fill" id="progressFill"></div>
@@ -17,8 +18,8 @@
                 <p>Este espacio está diseñado para recibir comentarios, inquietudes y propuestas de mejora, 
                     contribuyendo a un ambiente laboral respetuoso y positivo.</p>
                 <p>La información será tratada con confidencialidad y canalizada al área correspondiente.</p>
-                <label><span>Recuerda consultar nuestro <a href="https://activeleasing.mx/aviso-privacidad" target="_blank" rel="noopener noreferrer">
-                    Aviso de Privacidad</a></span></label></div>
+                <label><span>Recuerda consultar nuestro <u><a href="https://activeleasing.mx/aviso-privacidad" target="_blank" rel="noopener noreferrer">
+                    Aviso de Privacidad</a></u></span></label></div>
                 <div class="step-navigation">
                     <a href="{{ url_for('consultar_estado') }}" class="btn-secondary">Consultar solicitud</a>
                     <button type="button" class="btn-primary" onclick="nextStep()">Comenzar</button>
@@ -35,10 +36,10 @@
                         <input type="radio" name="confidencialidad" value="anonimo" checked> Deseo permanecer <strong>Anónimo</strong>.
                     </label>
                     <label>
-                        <input type="radio" name="confidencialidad" value="seguimiento">Autorizo <strong> seguimiento</strong> por Talento Humano.
+                        <input type="radio" name="confidencialidad" value="seguimiento">Autorizo <strong>seguimiento</strong> por Talento Humano.
                     </label>
                     <label>
-                        <input type="radio" name="confidencialidad" value="alternativo">Solicito que el seguimiento <strong>que no sea por Talento Humano</strong>.
+                        <input type="radio" name="confidencialidad" value="alternativo">Solicito que el seguimiento <strong>no sea por parte de Talento Humano.</strong>(Ombudsman).
                     </label>
                 </div>
                 <div id="datos-contacto" class="contact-data">
@@ -52,6 +53,16 @@
                         <input type="email" id="correo" name="correo" class="form-control" pattern=".+@activeleasing\.com\.mx$">
                         <div id="error-correo" class="error-message">Debe ingresar un correo electrónico válido.</div>
                     </div>
+                </div><br>
+                <div class="form-group">
+                    <label>Prioridad</label>
+                    <select id="prioridad" name="prioridad" class="form-control">
+                        <option value="">Seleccione...</option>
+                        <option value="Baja"><span class="badge-prioridad baja">🟢 BAJA</span></option>
+                        <option value="Media"><span class="badge-prioridad media">🟠 MEDIA</span></option>
+                        <option value="Alta"><span class="badge-prioridad alta">🔴 ALTA</span></option>
+                    </select>
+                    <div id="error-prioridad" class="error-message">Debe seleccionar una prioridad.</div>
                 </div>
                 <div class="step-navigation">
                     <button type="button" class="btn-secondary" onclick="prevStep()"> Anterior </button>

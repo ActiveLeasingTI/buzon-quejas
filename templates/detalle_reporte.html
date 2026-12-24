@@ -1,103 +1,490 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="detalle-container">
-    <a href="{{ url_for('dashboard') }}" class="btn-volver">← Volver al Dashboard</a>
-    <div class="detalle-header-card">
-        <div>
-            <h1>Reporte {{ reporte.folio }}</h1>
-            <p>Registrado el {{ reporte.fecha_registro.strftime('%d/%m/%Y') }}</p>
-        </div>
-        <div class="detalle-badges">
-            <span class="badge-estatus">{{ reporte.estatus }}</span>
-            <span class="badge-prioridad">{{ reporte.prioridad }}</span>
-        </div>
+<div class="detalle-container detalle-gestion">
+    <!-- =====================================
+         ACCIONES SUPERIORES
+    ===================================== -->
+    <div class="expediente-acciones">
+        <a href="{{ url_for('dashboard') }}#gestion-solicitudes" class="btn-volver">← Volver al Dashboard</a>
+        <button type="button" class="btn-primary" onclick="window.print()">Imprimir expediente</button>
     </div>
-    <div class="detalle-card">
-        <h2>Información General</h2>
-        <div class="info-grid">
-            <div><label>Tipo</label><p>{{ reporte.tipo.nombre }}</p></div>
-            <div><label>Categoría</label><p>{{ reporte.categoria.nombre }}</p></div>
-            <div><label>Departamento</label>
-                <p>{{ reporte.departamento.nombre if reporte.departamento else '-' }}</p>
-            </div>
-            <!-- <div><label>Tratamiento</label><p>{{ reporte.tratamiento }}</p></div> -->
-            {% if reporte.otro_tipo %}
-                <div><label>Otro tipo</label><p>{{ reporte.otro_tipo }}</p></div>
-            {% endif %}
-            {% if reporte.otra_categoria %}
-                <div>
-                    <label>Otra categoría</label>
-                    <p>{{ reporte.otra_categoria }}</p>
+    <!-- =====================================
+         ESTRUCTURA DE DOS COLUMNAS
+    ===================================== -->
+    <div class="gestion-layout">
+        <!-- =====================================
+             COLUMNA IZQUIERDA
+             EXPEDIENTE
+        ===================================== -->
+        <main class="gestion-contenido">
+            <article class="expediente-documento">
+                <!-- =====================================
+                     ENCABEZADO
+                ===================================== -->
+                <header class="expediente-header">
+                    <div class="expediente-marca">
+                        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Active Leasing" class="expediente-logo">
+                        <div>
+                            <h1>Active Leasing</h1>
+                            <p>Sistema de Quejas, Sugerencias y Reconocimientos</p>
+                        </div>
+                    </div>
+                    <div class="expediente-folio">
+                        <span>FOLIO</span>
+                        <strong>{{ reporte.folio }}</strong>
+                    </div>
+                </header>
+                <!-- =====================================
+                     DATOS DEL REGISTRO
+                ===================================== -->
+                <div class="expediente-subheader">
+                    <div>
+                        <strong>Fecha de registro:</strong>
+                        {{ reporte.fecha_registro.strftime('%d/%m/%Y') if reporte.fecha_registro else '-' }}
+                    </div>
+                    <div>
+                        <strong>Canal:</strong>
+                        <span class="canal-badge {{ (reporte.canal or '')|lower }}">
+                            {% if reporte.canal == "TH" %}
+                                Talento Humano
+                            {% elif reporte.canal == "OMBUDSMAN" %}
+                                Ombudsman
+                            {% else %}
+                                {{ reporte.canal or '-' }}
+                            {% endif %}
+                        </span>
+                    </div>
                 </div>
-            {% endif %}
-        </div>
-    </div>
-    <div class="detalle-card">
-        <h2>Datos del Reportante</h2>
-        {% if reporte.anonimo %}
-            <div class="anonimo-box">
-                🕶️ Este reporte fue presentado de forma anónima.
-            </div>
-        {% else %}
-            <div class="info-grid">
-                <div>
-                    <label>Nombre</label>
-                    <p>{{ reporte.nombre }}</p>
+                <!-- =====================================
+                     01. INFORMACIÓN GENERAL
+                ===================================== -->
+                <section class="expediente-seccion">
+                    <h2>01. Información general</h2>
+                    <div class="expediente-grid">
+                        <div class="expediente-dato">
+                            <span>Tipo de comunicación</span>
+                            <strong>
+                                {% if reporte.otro_tipo %}
+                                    {{ reporte.otro_tipo }}
+                                {% elif reporte.tipo %}
+                                    {{ reporte.tipo.nombre }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </strong>
+                        </div>
+                        <div class="expediente-dato">
+                            <span>Categoría</span>
+                            <strong>
+                                {% if reporte.otra_categoria %}
+                                    {{ reporte.otra_categoria }}
+                                {% elif reporte.categoria %}
+                                    {{ reporte.categoria.nombre }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </strong>
+                        </div>
+                        <div class="expediente-dato">
+                            <span>Departamento</span>
+                            <strong>{{ reporte.departamento.nombre if reporte.departamento else '-' }}</strong>
+                        </div>
+                        <div class="expediente-dato">
+                            <span>Estado de la solicitud</span>
+                            <div class="expediente-badges">
+                                <span class="status-badge {{ (reporte.estatus or '')|lower|replace(' ', '-') }}">
+                                    {{ reporte.estatus or '-' }}
+                                </span>
+                                <span class="badge-prioridad {{ (reporte.prioridad or 'SIN-PRIORIDAD')|lower|replace(' ', '-') }}">
+                                    {{ reporte.prioridad or 'SIN PRIORIDAD' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- =====================================
+                     02. DATOS DEL REPORTANTE
+                ===================================== -->
+                <section class="expediente-seccion">
+                    <h2>02. Datos del reportante</h2>
+                    {% if reporte.anonimo %}
+                        <div class="anonimo-box">
+                            Esta solicitud fue presentada
+                            de forma anónima.
+                        </div>
+                    {% else %}
+                        <div class="expediente-grid">
+                            <div class="expediente-dato">
+                                <span>Nombre</span>
+                                <strong>
+                                    {{ reporte.nombre or '-' }}
+                                </strong>
+                            </div>
+                            <div class="expediente-dato">
+                                <span>Correo electrónico</span>
+                                <strong>{{ reporte.correo or '-' }}</strong>
+                            </div>
+                            <div class="expediente-dato">
+                                <span>Tratamiento solicitado</span>
+                                <strong>{{ reporte.tratamiento or '-' }}</strong>
+                            </div>
+                        </div>
+                    {% endif %}
+                </section>
+                <!-- =====================================
+                     03. DESCRIPCIÓN
+                ===================================== -->
+                <section class="expediente-seccion">
+                    <h2>03. Descripción de la solicitud</h2>
+                    <div class="expediente-grid">
+                        <div class="expediente-dato">
+                            <span>Fecha de ocurrencia</span>
+                            <strong>
+                                {{ reporte.fecha_ocurrencia.strftime('%d/%m/%Y') if reporte.fecha_ocurrencia else 'No aplica' }}
+                            </strong>
+                        </div>
+                        <div class="expediente-dato">
+                            <span>Frecuencia</span>
+                            <strong>{{ reporte.frecuencia or 'No aplica' }}</strong>
+                        </div>
+                        <div class="expediente-dato">
+                            <span>Reportado previamente</span>
+                            <strong>{{ 'Sí' if reporte.reportado_previamente else 'No' }}</strong>
+                        </div>
+                        {% if reporte.reportado_previamente %}
+                            <div class="expediente-dato">
+                                <span>Reportado a</span>
+                                <strong>{{ reporte.reportado_a or '-' }}</strong>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="expediente-texto">
+                        <h3>Descripción de los hechos</h3>
+                        <p>{{ reporte.descripcion or '-' }}</p>
+                    </div>
+                    {% if reporte.apoyo_rh %}
+                        <div class="expediente-texto">
+                            <h3>Apoyo o solución solicitada</h3>
+                            <p>{{ reporte.apoyo_rh }}</p>
+                        </div>
+                    {% endif %}
+                </section>
+                <!-- =====================================
+                     04. EVIDENCIAS
+                ===================================== -->
+                <section class="expediente-seccion">
+                    <h2>04. Evidencias adjuntas</h2>
+                    {% if reporte.evidencias %}
+                        {% for evidencia in reporte.evidencias %}
+                            <div class="evidencia-item">
+                                <span>📎{{ evidencia.archivo.split('/')[-1] }}</span>
+                                <a href="{{ url_for('static', filename=evidencia.archivo) }}" target="_blank" rel="noopener noreferrer" class="btn-ver-evidencia">
+                                    Ver archivo
+                                </a>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>No se adjuntaron evidencias.</p>
+                    {% endif %}
+                </section>
+                <!-- =====================================
+                     PIE DEL EXPEDIENTE
+                ===================================== -->
+                <div class="expediente-footer">
+                    <p>Documento de uso interno y confidencial.</p>
+                    <p>Active Leasing · Gestión de Solicitudes</p>
                 </div>
-                <div>
-                    <label>Correo</label>
-                    <p>{{ reporte.correo }}</p>
+            </article>
+        </main>
+        <!-- =====================================
+             COLUMNA DERECHA
+             ADMINISTRACIÓN
+        ===================================== -->
+        <aside class="gestion-sidebar">
+            <!-- =====================================
+                GESTION DEL EXPEDIENTE
+            ===================================== -->
+            <div class="gestion-panel">
+                <div class="gestion-panel-header">
+                    <h2>Gestión del expediente</h2>
+                    <p>Administración y seguimiento de la solicitud</p>
+                </div>
+                <!-- =====================================
+                    EXPEDIENTE ABIERTO
+                ===================================== -->
+                {% if reporte.estatus != "CERRADO" %}
+                    {% if puede_editar %}
+                        <form method="POST" action="{{ url_for('actualizar_reporte', id=reporte.id) }}" id="formActualizarReporte">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <!-- ESTATUS -->
+                            <div class="gestion-campo">
+                                <label for="gestion-estatus">Estado de la solicitud</label>
+                                <select id="gestion-estatus" name="estatus" class="gestion-select">
+                                    <option value="RECIBIDO" {% if reporte.estatus == "RECIBIDO" %}selected{% endif %}>
+                                        Recibido
+                                    </option>
+                                    <option value="EN PROCESO" {% if reporte.estatus == "EN PROCESO" %}selected{% endif %}>
+                                        En proceso
+                                    </option>
+                                    <option value="CERRADO" {% if reporte.estatus == "CERRADO" %}selected{% endif %}>
+                                        Cerrado
+                                    </option>
+                                </select>
+                            </div>
+                            <!-- PRIORIDAD -->
+                            <div class="gestion-campo">
+                                <label for="gestion-prioridad">Nivel de prioridad</label>
+                                <select id="gestion-prioridad" name="prioridad" class="gestion-select">
+                                    <option value="SIN-PRIORIDAD"
+                                        {% if reporte.prioridad in ['SIN-PRIORIDAD', 'SIN PRIORIDAD', None] %}selected{% endif %}>
+                                        Sin prioridad
+                                    </option>
+                                    <option value="BAJA" {% if reporte.prioridad == "BAJA" %}selected{% endif %}>
+                                        Baja
+                                    </option>
+                                    <option value="MEDIA" {% if reporte.prioridad == "MEDIA" %}selected{% endif %}>
+                                        Media
+                                    </option>
+                                    <option value="ALTA" {% if reporte.prioridad == "ALTA" %}selected{% endif %}>
+                                        Alta
+                                    </option>
+                                </select>
+                            </div>
+                            <!-- DETALLES DEL EXPEDIENTE -->
+                            <div class="gestion-informacion">
+                                <h3>Detalles del expediente</h3>
+                                <div class="gestion-info-fila">
+                                    <span>Folio</span>
+                                    <strong>{{ reporte.folio }}</strong>
+                                </div>
+                                <div class="gestion-info-fila">
+                                    <span>Canal</span>
+                                    <strong>
+                                        {% if reporte.canal == "TH" %}
+                                            Talento Humano
+                                        {% elif reporte.canal == "OMBUDSMAN" %}
+                                            Ombudsman
+                                        {% else %}
+                                            {{ reporte.canal or '-' }}
+                                        {% endif %}
+                                    </strong>
+                                </div>
+                                <div class="gestion-info-fila">
+                                    <span>Fecha de registro</span>
+                                    <strong>
+                                        {{ reporte.fecha_registro.strftime('%d/%m/%Y') if reporte.fecha_registro else '-' }}
+                                    </strong>
+                                </div>
+                            </div>
+                            <!-- GUARDAR CAMBIOS -->
+                            <div class="gestion-acciones">
+                                <button type="submit" class="gestion-btn-guardar" id="btnGuardarCambios" disabled>
+                                    Guardar cambios
+                                </button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="gestion-aviso">
+                            No tienes permisos para modificar este expediente.
+                        </div>
+                        <!-- INFORMACION DE SOLO LECTURA -->
+                        <div class="gestion-informacion">
+                            <h3>Detalles del expediente</h3>
+                            <div class="gestion-info-fila">
+                                <span>Folio</span>
+                                <strong>{{ reporte.folio }}</strong>
+                            </div>
+                            <div class="gestion-info-fila">
+                                <span>Canal</span>
+                                <strong>{{ reporte.canal or '-' }}</strong>
+                            </div>
+                            <div class="gestion-info-fila">
+                                <span>Estado</span>
+                                <strong>{{ reporte.estatus }}</strong>
+                            </div>
+                            <div class="gestion-info-fila">
+                                <span>Prioridad</span>
+                                <strong>{{ reporte.prioridad or 'Sin prioridad' }}</strong>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <!-- =====================================
+                        EXPEDIENTE CERRADO
+                    ===================================== -->
+                    <div class="gestion-cerrado">
+                        <div class="gestion-cerrado-icono">🔒</div>
+                        <h3>Expediente cerrado</h3>
+                        <p>
+                            Esta solicitud ha concluido su atención.
+                            Para realizar nuevas modificaciones,
+                            es necesario reactivarla.
+                        </p>
+                        {% if puede_reactivar %}
+                            <form method="POST" action="{{ url_for('reactivar_reporte', id=reporte.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="gestion-btn-reactivar" onclick="return confirm('¿Deseas reactivar este expediente?');">
+                                    Reactivar expediente
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+            <!-- =====================================
+                COMENTARIOS INTERNOS
+            ===================================== -->
+            <div class="gestion-panel">
+                <div class="gestion-panel-header">
+                    <h2>Comentarios internos</h2>
+                    <p>Observaciones del personal autorizado</p>
+                </div>
+                {% if reporte.estatus != "CERRADO" and puede_comentar %}
+                    <form method="POST" action="{{ url_for('agregar_comentario', id=reporte.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="gestion-campo">
+                            <label for="gestion-comentario">Nuevo comentario</label>
+                            <textarea id="gestion-comentario" name="comentario" class="gestion-textarea" rows="5" maxlength="3000"
+                                placeholder="Escribe una observación sobre el seguimiento del caso..." required></textarea>
+                        </div>
+                        <button type="submit" class="gestion-btn-comentario" id="btnAgregarComentario" disabled>
+                            Agregar comentario
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="gestion-aviso">
+                        {% if reporte.estatus == "CERRADO" %}
+                            Los comentarios están deshabilitados
+                            porque este expediente está cerrado.
+                        {% else %}
+                            No tienes permisos para agregar comentarios.
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+            <!-- =====================================
+                HISTORIAL DE SEGUIMIENTO
+            ===================================== -->
+            <div class="gestion-panel gestion-historial">
+                <div class="gestion-panel-header">
+                    <h2>Historial de seguimiento</h2>
+                    <p>Registro de comentarios y movimientos del expediente</p>
+                </div>
+                <div class="historial-lista">
+                    {% for movimiento in seguimientos %}
+                        <div class="historial-item">
+                            <div class="historial-encabezado">
+                                <strong>{{ movimiento.responsable or 'Sistema' }}</strong>
+                                <span>
+                                    {{ movimiento.fecha_movimiento.strftime('%d/%m/%Y %H:%M') if movimiento.fecha_movimiento else '-' }}
+                                </span>
+                            </div>
+                            {% if movimiento.tipo_movimiento %}
+                                <span class="historial-tipo">{{ movimiento.tipo_movimiento|replace('_', ' ') }}</span>
+                            {% endif %}
+                            {% if movimiento.comentario %}
+                                <p class="historial-comentario">{{ movimiento.comentario }}</p>
+                            {% endif %}
+                            {% if movimiento.valor_anterior or movimiento.valor_nuevo %}
+                                <div class="historial-cambio">
+                                    <span>{{ movimiento.valor_anterior or '-' }}</span>
+                                    <span class="historial-flecha">→</span>
+                                    <strong>{{ movimiento.valor_nuevo or '-' }}</strong>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="historial-vacio">
+                            <span class="historial-vacio-icono">◷</span>
+                            <p>Todavía no hay movimientos registrados.</p>
+                        </div>
+                    {% endfor %}
                 </div>
             </div>
-        {% endif %}
-    </div>
-    <div class="detalle-card">
-        <h2>Información Complementaria</h2>
-        <div class="info-grid">
-            <div>
-                <label>Fecha de ocurrencia</label>
-                <p>{{ reporte.fecha_ocurrencia or '-' }}</p>
-            </div>
-            <div>
-                <label>Frecuencia</label>
-                <p>{{ reporte.frecuencia or '-' }}</p>
-            </div>
-            <div>
-                <label>Reportado previamente</label>
-                <p>
-                    {{ 'Sí' if reporte.reportado_previamente else 'No' }}
-                </p>
-            </div>
-            <div>
-                <label>Reportado a</label>
-                <p>{{ reporte.reportado_a or '-' }}</p>
-            </div>
-        </div>
-    </div>
-    <div class="detalle-card">
-        <h2>Descripción de la Situación</h2>
-        <div class="detalle-texto">
-            {{ reporte.descripcion }}
-        </div>
-    </div>
-    <div class="detalle-card">
-        <h2>Apoyo Solicitado</h2>
-        <div class="detalle-texto">
-            {{ reporte.apoyo_rh or 'No especificado.' }}
-        </div>
-    </div>
-    <div class="detalle-card">
-        <h2>Evidencias Adjuntas</h2>
-        {% if reporte.evidencias %}
-            {% for evidencia in reporte.evidencias %}
-                <div class="evidencia-item">
-                    <span>📎 {{ evidencia.archivo.split('\\')[-1].split('/')[-1] }}</span>
-                    <a href="{{ url_for('static', filename=evidencia.archivo) }}" target="_blank" class="btn-ver-evidencia">Ver evidencia</a>
-                </div>
-            {% endfor %}
-        {% else %}
-            <div class="sin-evidencias">No se adjuntaron evidencias.</div>
-        {% endif %}
+        </aside>
     </div>
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const estatus = document.getElementById("gestion-estatus");
+    const prioridad = document.getElementById("gestion-prioridad");
+    const boton = document.getElementById("btnGuardarCambios");
+
+    if (!estatus || !prioridad || !boton) {
+        return;
+    }
+
+    // Guardar los valores originales
+    const estatusOriginal = estatus.value;
+    const prioridadOriginal = prioridad.value;
+
+    // Comprobar si existen cambios
+    function verificarCambios() {
+
+        const hayCambios =
+            estatus.value !== estatusOriginal ||
+            prioridad.value !== prioridadOriginal;
+
+        boton.disabled = !hayCambios;
+
+    }
+
+    // Detectar cambios
+    estatus.addEventListener("change", verificarCambios);
+    prioridad.addEventListener("change", verificarCambios);
+
+    // Comprobar estado inicial
+    verificarCambios();
+
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // =====================================
+    // ELEMENTOS DEL FORMULARIO
+    // =====================================
+
+    const textarea = document.getElementById(
+        "gestion-comentario"
+    );
+
+    const boton = document.getElementById(
+        "btnAgregarComentario"
+    );
+
+    if (!textarea || !boton) {
+        return;
+    }
+
+    // =====================================
+    // VALIDAR CONTENIDO
+    // =====================================
+
+    function verificarComentario() {
+
+        const comentario = textarea.value.trim();
+
+        boton.disabled = comentario.length === 0;
+
+    }
+
+    // =====================================
+    // DETECTAR CAMBIOS
+    // =====================================
+
+    textarea.addEventListener(
+        "input",
+        verificarComentario
+    );
+
+    // =====================================
+    // VERIFICAR ESTADO INICIAL
+    // =====================================
+
+    verificarComentario();
+
+});
+</script>
 {% endblock %}
